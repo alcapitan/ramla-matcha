@@ -91,12 +91,12 @@
                         .map(
                             (p, i) => `
           <article class="split ${i % 2 ? "reverse" : ""}" id="${R.esc(p.id)}" style="padding:clamp(28px,5vw,64px) 0;${i ? "border-top:1px solid var(--line)" : ""}">
-            <div class="frame ratio-45 reveal" style="background:var(--ivory)">${R.visual(p.image, R.pname(p))}</div>
+            <a class="frame ratio-45 reveal" href="${R.productUrl(p)}" style="background:var(--ivory);display:block">${R.visual(p.image, R.pname(p))}</a>
             <div>
               <span class="eyebrow reveal">0${i + 1}</span>
-              <h2 class="reveal" data-pname="${R.esc(p.id)}">${R.esc(R.pname(p))}</h2>
+              <h2 class="reveal"><a href="${R.productUrl(p)}" style="text-decoration:none" data-pname="${R.esc(p.id)}">${R.esc(R.pname(p))}</a></h2>
               <p class="muted reveal" style="margin:18px 0 22px;max-width:30em" data-pdesc="${R.esc(p.id)}">${R.esc(R.pdesc(p))}</p>
-              <div class="hero-cta reveal">${p.inStock ? `<button class="btn" data-add="${R.esc(p.id)}">${R.t("btn.add")}</button>` : `<button class="btn" disabled style="opacity:.5">${R.t("btn.outOfStock")}</button>`}<span class="price">${R.priceHtml(p)}</span></div>
+              <div class="hero-cta reveal"><a class="btn" href="${R.productUrl(p)}">${R.t("btn.view")}</a>${p.inStock ? `<button class="btn ghost" data-add="${R.esc(p.id)}">${R.t("btn.add")}</button>` : `<button class="btn ghost" disabled style="opacity:.5">${R.t("btn.outOfStock")}</button>`}<span class="price">${R.priceHtml(p)}</span></div>
             </div>
           </article>`,
                         )

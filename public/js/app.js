@@ -84,10 +84,7 @@
     const { products } = await R.shop();
     return products.find((p) => p.category === "matcha") || products[0] || null;
   };
-  R.productUrl = (p) =>
-    p.category === "matcha"
-      ? "/shop?id=" + encodeURIComponent(p.id)
-      : "/accessories#" + encodeURIComponent(p.id);
+  R.productUrl = (p) => "/product/" + encodeURIComponent(p.id);
   R.pname = (p) => p.name?.[lang] || p.name?.en || Object.values(p.name || {})[0] || p.id;
   R.pdesc = (p) =>
     p.shortDescription?.[lang] ||

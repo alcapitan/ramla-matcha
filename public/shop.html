@@ -61,13 +61,11 @@
                 </div>
 
                 <div class="pdp-info">
-                    <span class="eyebrow" id="pdp-eyebrow" data-i18n="shop.eyebrow"></span>
+                    <span class="eyebrow" id="pdp-eyebrow"></span>
                     <h1 id="pdp-name"></h1>
                     <span class="price" id="pdp-price"></span>
                     <p class="muted" id="pdp-intro"></p>
-                    <div class="badges">
-                        <span data-i18n="shop.badge1"></span>
-                    </div>
+                    <div class="badges" id="pdp-badges"></div>
                     <div class="qty-add">
                         <div class="qty" role="group" data-i18n-aria="shop.qty">
                             <button type="button" data-step="-1" aria-label="−">
@@ -99,9 +97,9 @@
                     <div class="accordion">
                         <details open>
                             <summary data-i18n="shop.d1.t"></summary>
-                            <div class="content" data-i18n="shop.d1.c"></div>
+                            <div class="content" id="pdp-details"></div>
                         </details>
-                        <details>
+                        <details data-matcha-only>
                             <summary data-i18n="shop.d2.t"></summary>
                             <div class="content" data-i18n="shop.d2.c"></div>
                         </details>
@@ -109,7 +107,7 @@
                             <summary data-i18n="shop.d3.t"></summary>
                             <div class="content" data-i18n="shop.d3.c"></div>
                         </details>
-                        <details>
+                        <details data-matcha-only>
                             <summary data-i18n="shop.d4.t"></summary>
                             <div class="content" data-i18n="shop.d4.c"></div>
                         </details>
@@ -117,7 +115,7 @@
                 </div>
             </section>
 
-            <section class="section">
+            <section class="section" data-matcha-only>
                 <div class="wrap">
                     <div
                         class="center"
@@ -154,7 +152,7 @@
                 </div>
             </section>
 
-            <section class="section">
+            <section class="section" data-matcha-only>
                 <div class="wrap">
                     <h2
                         class="reveal center"
@@ -210,15 +208,24 @@
             (async function () {
                 const R = window.Ramla;
                 const shop = await R.shop();
-                const paramId = new URLSearchParams(location.search).get("id");
-                const p =
-                    (paramId && shop.products.find((x) => x.id === paramId)) ||
-                    (await R.flagship());
+                const pathMatch = location.pathname.match(/^\/product\/([^/]+)/);
+                const requestedId = pathMatch
+                    ? decodeURIComponent(pathMatch[1])
+                    : new URLSearchParams(location.search).get("id");
+                const p = requestedId
+                    ? shop.products.find((x) => x.id === requestedId)
+                    : await R.flagship();
                 if (!p) {
+                    document.querySelectorAll("[data-matcha-only]").forEach((el) => (el.hidden = true));
                     document.querySelector(".pdp").innerHTML =
-                        `<div class="empty" style="grid-column:1/-1"><p class="muted">${R.t("shop.unavailable")}</p></div>`;
+                        `<div class="empty" style="grid-column:1/-1"><p class="muted">${R.t("shop.unavailable")}</p><a class="btn" href="/shop">${R.t("nav.shop")}</a></div>`;
                     return;
                 }
+
+                const isMatcha = p.category === "matcha";
+                document.querySelectorAll("[data-matcha-only]").forEach((el) => {
+                    el.hidden = !isMatcha;
+                });
 
                 const g = document.getElementById("gallery");
                 const thumbs = document.getElementById("thumbs");
@@ -232,13 +239,20 @@
                     if (i > 1) img.loading = "lazy";
                     g.insertBefore(img, g.querySelector(".gallery-nav"));
                 });
-                thumbs.innerHTML = gallery
-                    .map(
-                        (src, i) =>
-                            `<button aria-label="${i + 1}"><img src="${src}" alt="" loading="lazy"></button>`,
-                    )
-                    .join("");
-                dots.innerHTML = gallery.map(() => "<span></span>").join("");
+                const hasMulti = gallery.length > 1;
+                g.querySelector(".prev").hidden = !hasMulti;
+                g.querySelector(".next").hidden = !hasMulti;
+                dots.hidden = !hasMulti;
+                thumbs.hidden = !hasMulti;
+                if (hasMulti) {
+                    thumbs.innerHTML = gallery
+                        .map(
+                            (src, i) =>
+                                `<button aria-label="${i + 1}"><img src="${src}" alt="" loading="lazy"></button>`,
+                        )
+                        .join("");
+                    dots.innerHTML = gallery.map(() => "<span></span>").join("");
+                }
                 const imgs = [...g.querySelectorAll("img")];
                 let idx = 0;
                 function show(i) {
@@ -267,7 +281,7 @@
                     { passive: true },
                 );
                 g.addEventListener("touchend", (e) => {
-                    if (x0 == null) return;
+                    if (x0 == null || !hasMulti) return;
                     const dx = e.changedTouches[0].clientX - x0;
                     x0 = null;
                     if (Math.abs(dx) > 40)
@@ -317,9 +331,30 @@
                 qty.addEventListener("input", syncStepButtons);
 
                 function renderProductInfo() {
-                    document.getElementById("pdp-name").textContent = R.pname(p);
+                    const name = R.pname(p);
+                    document.title = `${name} — Ramla رملة Matcha`;
+                    document.getElementById("pdp-eyebrow").textContent = p.weightGrams
+                        ? `Ramla رملة · ${p.weightGrams} g`
+                        : `Ramla رملة · ${R.t("cat." + p.category)}`;
+                    document.getElementById("pdp-name").textContent = name;
                     document.getElementById("pdp-price").innerHTML = R.priceHtml(p);
                     document.getElementById("pdp-intro").textContent = R.plongdesc(p);
+
+                    const badgesEl = document.getElementById("pdp-badges");
+                    const badges = [];
+                    if (isMatcha) badges.push(`<span>${R.t("shop.badge1")}</span>`);
+                    else if (p.badge) badges.push(`<span>${R.t("tag." + p.badge)}</span>`);
+                    badgesEl.innerHTML = badges.join("");
+                    badgesEl.hidden = !badges.length;
+
+                    const detailsEl = document.getElementById("pdp-details");
+                    if (isMatcha) {
+                        detailsEl.innerHTML = R.t("shop.d1.c");
+                    } else {
+                        const extra = p.weightGrams ? `<li>${p.weightGrams} g</li>` : "";
+                        detailsEl.innerHTML = `<ul><li>${R.esc(name)}</li>${extra}<li>${R.esc(R.pdesc(p))}</li></ul>`;
+                    }
+
                     const inCart = R.cart.qtyOf(p.id);
                     if (!p.inStock || maxQty <= 0) {
                         addBtn.disabled = true;

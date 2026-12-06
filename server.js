@@ -707,6 +707,9 @@ app.get("/api/admin/subscribers.csv", adminAuth, (req, res) => {
 });
 
 /* ---------- fichiers statiques ---------- */
+app.get("/product/:id", (req, res) =>
+  res.sendFile(path.join(__dirname, "public", "shop.html")),
+);
 app.use(
   express.static(path.join(__dirname, "public"), {
     extensions: ["html"],
