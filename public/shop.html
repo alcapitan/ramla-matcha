@@ -275,14 +275,36 @@
                 });
                 show(0);
 
-                const maxQty = p.stock !== null ? Math.min(50, Math.max(1, p.stock)) : 50;
+                const maxQty = R.maxQty(p);
                 const qty = document.getElementById("qty");
-                qty.max = String(maxQty);
-                const clamp = () =>
-                    (qty.value = Math.max(
-                        1,
-                        Math.min(maxQty, parseInt(qty.value, 10) || 1),
-                    ));
+                const minusBtn = document.querySelector('[data-step="-1"]');
+                const plusBtn = document.querySelector('[data-step="1"]');
+                const addBtn = document.getElementById("add");
+                qty.max = String(Math.max(1, maxQty));
+
+                function syncStepButtons() {
+                    const v = parseInt(qty.value, 10) || 1;
+                    if (minusBtn) minusBtn.disabled = !p.inStock || v <= 1;
+                    if (plusBtn) plusBtn.disabled = !p.inStock || v >= maxQty;
+                }
+                function syncFromCart() {
+                    const inCart = R.cart.qtyOf(p.id);
+                    if (inCart > 0 && maxQty > 0) {
+                        qty.value = String(Math.min(maxQty, inCart));
+                    } else {
+                        qty.value = "1";
+                    }
+                    syncStepButtons();
+                }
+                const clamp = () => {
+                    qty.value = String(
+                        Math.max(
+                            1,
+                            Math.min(Math.max(1, maxQty), parseInt(qty.value, 10) || 1),
+                        ),
+                    );
+                    syncStepButtons();
+                };
                 document.querySelectorAll("[data-step]").forEach((b) =>
                     b.addEventListener("click", () => {
                         qty.value =
@@ -292,32 +314,33 @@
                     }),
                 );
                 qty.addEventListener("change", clamp);
+                qty.addEventListener("input", syncStepButtons);
 
-                const addBtn = document.getElementById("add");
                 function renderProductInfo() {
                     document.getElementById("pdp-name").textContent = R.pname(p);
                     document.getElementById("pdp-price").innerHTML = R.priceHtml(p);
                     document.getElementById("pdp-intro").textContent = R.plongdesc(p);
-                    if (!p.inStock) {
+                    const inCart = R.cart.qtyOf(p.id);
+                    if (!p.inStock || maxQty <= 0) {
                         addBtn.disabled = true;
                         addBtn.style.opacity = ".5";
                         addBtn.textContent = R.t("btn.outOfStock");
                     } else {
                         addBtn.disabled = false;
                         addBtn.style.opacity = "";
-                        addBtn.textContent = R.t("btn.add");
+                        addBtn.textContent =
+                            inCart > 0 ? R.t("btn.updateCart") : R.t("btn.add");
                     }
+                    syncStepButtons();
                 }
                 addBtn.addEventListener("click", (e) => {
-                    if (!p.inStock) return;
+                    if (!p.inStock || maxQty <= 0) return;
                     clamp();
-                    R.cart.add(p.id, Number(qty.value));
+                    R.cart.set(p.id, Number(qty.value), maxQty);
+                    R.toast();
                     const b = e.currentTarget;
                     b.textContent = R.t("btn.added");
-                    setTimeout(
-                        () => (b.textContent = R.t("btn.add")),
-                        1600,
-                    );
+                    setTimeout(() => renderProductInfo(), 1600);
                 });
 
                 function pair() {
@@ -327,8 +350,13 @@
                         .join("");
                     R.observe();
                 }
+                syncFromCart();
                 renderProductInfo();
                 pair();
+                document.addEventListener("cartchange", () => {
+                    syncFromCart();
+                    renderProductInfo();
+                });
                 document.addEventListener("langchange", () => {
                     renderProductInfo();
                     pair();

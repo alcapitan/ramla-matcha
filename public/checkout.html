@@ -316,11 +316,26 @@
                         location.replace("/cart");
                         return;
                     }
+                    const overbooked = its.filter((i) => i.qty > R.maxQty(i.p));
+                    const errEl = $("form-error");
+                    const submitBtn = $("submit");
+                    if (overbooked.length) {
+                        errEl.textContent = R.t("stock.overbooked");
+                        errEl.classList.add("show");
+                        submitBtn.disabled = true;
+                    } else if (errEl.textContent === R.t("stock.overbooked")) {
+                        errEl.classList.remove("show");
+                        submitBtn.disabled = false;
+                    }
                     $("mini-items").innerHTML = its
-                        .map(
-                            (i) =>
-                                `<div class="line"><span>${R.esc(R.pname(i.p))} × ${i.qty}</span><span>${R.money(i.p.price * i.qty)}</span></div>`,
-                        )
+                        .map((i) => {
+                            const max = R.maxQty(i.p);
+                            const warn =
+                                i.qty > max
+                                    ? `<div style="color:var(--danger);font-size:.8rem;margin-top:2px">${max <= 0 ? R.t("btn.outOfStock") : R.t("stock.limit").replace("{{n}}", String(max))}</div>`
+                                    : "";
+                            return `<div class="line"><span>${R.esc(R.pname(i.p))} × ${i.qty}${warn}</span><span>${R.money(i.p.price * i.qty)}</span></div>`;
+                        })
                         .join("");
                     const sub = its.reduce((s, i) => s + i.p.price * i.qty, 0);
                     const disc = promo
@@ -471,6 +486,12 @@
                     e.preventDefault();
                     const err = $("form-error");
                     err.classList.remove("show");
+                    if (items().some((i) => i.qty > R.maxQty(i.p))) {
+                        err.textContent = R.t("stock.overbooked");
+                        err.classList.add("show");
+                        err.scrollIntoView({ behavior: "smooth", block: "center" });
+                        return;
+                    }
                     if (!validate()) {
                         err.textContent = $("acceptTerms").checked
                             ? R.t("co.fixErrors")
@@ -539,9 +560,11 @@
                             "/thanks?id=" + encodeURIComponent(d.id);
                     } catch (ex) {
                         err.textContent =
-                            ex.message === "validation"
-                                ? R.t("co.fixErrors")
-                                : R.t("co.serverErr");
+                            ex.message === "out_of_stock"
+                                ? R.t("stock.overbooked")
+                                : ex.message === "validation"
+                                  ? R.t("co.fixErrors")
+                                  : R.t("co.serverErr");
                         err.classList.add("show");
                         btn.disabled = false;
                         btn.textContent = R.t("co.confirm");

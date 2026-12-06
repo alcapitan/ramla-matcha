@@ -399,13 +399,26 @@ app.post("/api/orders", rateLimit(10, 10 * 60 * 1000), async (req, res) => {
   if (!wilaya) errors.push("wilaya");
   const deliveryType = b.deliveryType === "desk" ? "desk" : "home";
 
-  // Recalcul intégral côté serveur depuis SQLite (produits actifs + stock)
-  const items = [];
+  // Recalcul intégral côté serveur depuis SQLite (agrégation par produit + vérification stricte du stock)
+  const requestedQty = new Map();
   for (const it of Array.isArray(b.items) ? b.items.slice(0, 20) : []) {
-    const p = productsRepo.getById(it.id);
-    const qty = Math.floor(Number(it.qty));
-    if (!p || !(qty >= 1 && qty <= 50)) continue;
-    if (p.stock !== null && p.stock < qty) continue;
+    const id = String(it?.id || "").trim();
+    const qty = Math.floor(Number(it?.qty));
+    if (!id || !(qty >= 1 && qty <= 50)) continue;
+    requestedQty.set(id, (requestedQty.get(id) || 0) + qty);
+  }
+  const items = [];
+  const stockIssues = [];
+  for (const [id, qty] of requestedQty.entries()) {
+    const p = productsRepo.getById(id);
+    if (!p) {
+      stockIssues.push({ id, available: 0 });
+      continue;
+    }
+    if (qty > 50 || (p.stock !== null && p.stock < qty)) {
+      stockIssues.push({ id: p.id, available: p.stock ?? 50 });
+      continue;
+    }
     items.push({
       id: p.id,
       name: p.name.en || Object.values(p.name)[0] || p.id,
@@ -413,6 +426,11 @@ app.post("/api/orders", rateLimit(10, 10 * 60 * 1000), async (req, res) => {
       unitPrice: p.price,
       lineTotal: p.price * qty,
     });
+  }
+  if (stockIssues.length) {
+    return res
+      .status(400)
+      .json({ error: "out_of_stock", fields: ["items"], items: stockIssues });
   }
   if (!items.length) errors.push("items");
   if (b.acceptTerms !== true) errors.push("terms");

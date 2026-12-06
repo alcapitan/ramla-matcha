@@ -122,27 +122,43 @@
   };
 
   /* ---------------- panier ---------------- */
+  R.maxQty = (p) =>
+    p && p.stock !== null && p.stock !== undefined
+      ? Math.min(50, Math.max(0, Number(p.stock)))
+      : 50;
+
   R.cart = {
     items: () => LS.get("ramla_cart", []).filter((i) => i && i.id && i.qty > 0),
+    qtyOf: (id) => R.cart.items().find((i) => i.id === id)?.qty || 0,
     save(items) {
       LS.set("ramla_cart", items);
       R.cart.renderCount(true);
       document.dispatchEvent(new CustomEvent("cartchange"));
     },
-    add(id, qty = 1) {
+    add(id, qty = 1, max = 50) {
+      const cap = Math.min(50, Math.max(0, Number(max)));
+      if (cap <= 0) return false;
       const items = R.cart.items();
       const found = items.find((i) => i.id === id);
-      if (found) found.qty = Math.min(50, found.qty + qty);
-      else items.push({ id, qty: Math.min(50, qty) });
+      if (found) {
+        if (found.qty >= cap) return false;
+        found.qty = Math.min(cap, found.qty + qty);
+      } else {
+        items.push({ id, qty: Math.min(cap, qty) });
+      }
       R.cart.save(items);
       R.toast();
+      return true;
     },
-    set(id, qty) {
+    set(id, qty, max = 50) {
+      const cap = Math.min(50, Math.max(0, Number(max)));
       let items = R.cart.items();
-      if (qty <= 0) items = items.filter((i) => i.id !== id);
+      if (qty <= 0 || cap <= 0) items = items.filter((i) => i.id !== id);
       else {
+        const nextQty = Math.min(cap, Math.floor(qty));
         const f = items.find((i) => i.id === id);
-        if (f) f.qty = Math.min(50, qty);
+        if (f) f.qty = nextQty;
+        else items.push({ id, qty: nextQty });
       }
       R.cart.save(items);
     },
@@ -213,10 +229,25 @@
       if (p) el.innerHTML = R.priceHtml(p);
     });
   };
-  document.addEventListener("click", (e) => {
+  document.addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-add]");
-    if (!btn) return;
-    R.cart.add(btn.dataset.add, 1);
+    if (!btn || btn.disabled) return;
+    const id = btn.dataset.add;
+    let max = 50;
+    try {
+      const p = await R.product(id);
+      if (p) max = R.maxQty(p);
+    } catch {
+      /* fallback 50 */
+    }
+    const ok = R.cart.add(id, 1, max);
+    if (!ok) {
+      btn.textContent = R.t("btn.maxReached");
+      setTimeout(() => {
+        btn.textContent = R.t("btn.add");
+      }, 1600);
+      return;
+    }
     btn.classList.add("done");
     btn.textContent = R.t("btn.added");
     setTimeout(() => {

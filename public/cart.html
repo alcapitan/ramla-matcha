@@ -50,22 +50,29 @@
                         (s, i) => s + i.p.price * i.qty,
                         0,
                     );
+                    const overbooked = items.some((i) => i.qty > R.maxQty(i.p));
                     root.innerHTML = `<div class="cart-layout">
           <div>${items
-              .map(
-                  (i) => `
+              .map((i) => {
+                  const max = R.maxQty(i.p);
+                  const bad = i.qty > max;
+                  const warn = bad
+                      ? `<p style="color:var(--danger);font-size:.85rem;margin:6px 0 0">${max <= 0 ? R.t("btn.outOfStock") : R.t("stock.limit").replace("{{n}}", String(max))}</p>`
+                      : "";
+                  return `
             <div class="cart-line">
               <a class="thumb" href="${R.productUrl(i.p)}">${R.visual(i.p.image, R.pname(i.p))}</a>
               <div>
                 <h3>${R.esc(R.pname(i.p))}</h3>
                 <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px">
-                  <div class="qty"><button data-set="${i.id}" data-q="${i.qty - 1}" aria-label="−">−</button><input value="${i.qty}" readonly aria-label="Quantity"><button data-set="${i.id}" data-q="${i.qty + 1}" aria-label="+">+</button></div>
-                  <button class="remove" data-set="${i.id}" data-q="0">${R.t("cart.remove")}</button>
+                  <div class="qty"><button data-set="${R.esc(i.id)}" data-q="${i.qty - 1}" data-max="${max}" aria-label="−">−</button><input value="${i.qty}" readonly aria-label="Quantity"><button data-set="${R.esc(i.id)}" data-q="${i.qty + 1}" data-max="${max}" ${i.qty >= max ? "disabled" : ""} aria-label="+">+</button></div>
+                  <button class="remove" data-set="${R.esc(i.id)}" data-q="0" data-max="${max}">${R.t("cart.remove")}</button>
                 </div>
+                ${warn}
               </div>
               <div class="line-total">${R.money(i.p.price * i.qty)}</div>
-            </div>`,
-              )
+            </div>`;
+              })
               .join("")}
             <p style="margin-top:22px"><a class="link-arrow" href="/shop">${R.t("cart.continue")}</a></p>
           </div>
@@ -74,15 +81,15 @@
             <div class="line"><span>${R.t("cart.subtotal")}</span><span>${R.money(subtotal)}</span></div>
             <div class="line"><span>${R.t("cart.shipping")}</span><span class="muted" style="font-family:inherit;font-size:.85rem">${R.t("cart.shippingNext")}</span></div>
             <div class="line total"><span>${R.t("cart.total")}</span><span>${R.money(subtotal)}</span></div>
-            <a class="btn block" style="margin-top:20px" href="/checkout">${R.t("cart.checkout")}</a>
+            ${overbooked ? `<p style="color:var(--danger);font-size:.86rem;margin:14px 0 0">${R.t("stock.overbooked")}</p><button class="btn block" style="margin-top:12px" disabled>${R.t("cart.checkout")}</button>` : `<a class="btn block" style="margin-top:20px" href="/checkout">${R.t("cart.checkout")}</a>`}
             <p class="muted" style="font-size:.84rem;margin:14px 0 0;text-align:center">💵 ${R.t("cart.cod")}</p>
           </aside>
         </div>`;
                 }
                 root.addEventListener("click", (e) => {
                     const b = e.target.closest("[data-set]");
-                    if (!b) return;
-                    R.cart.set(b.dataset.set, Number(b.dataset.q));
+                    if (!b || b.disabled) return;
+                    R.cart.set(b.dataset.set, Number(b.dataset.q), Number(b.dataset.max || 50));
                 });
                 render();
                 document.addEventListener("cartchange", render);
