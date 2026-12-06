@@ -63,6 +63,11 @@ describe("SQLite delivery, settings, promos, orders & sessions", () => {
     assert.equal(repo.consumeCode("RAMLA10-OLD01"), true);
     assert.equal(repo.validateCode("RAMLA10-OLD01").reason, "used");
 
+    const plainSub = repo.subscribe("plain@example.com", "en");
+    assert.equal(plainSub.code, null);
+    assert.equal(plainSub.alreadyUsed, false);
+    assert.equal(repo.unsubscribe("plain@example.com"), true);
+
     const sub = repo.subscribe("new@example.com", "ar", 10);
     assert.ok(sub.code.startsWith("RAMLA10-"));
     assert.equal(repo.validateCode(sub.code).valid, true);

@@ -72,28 +72,33 @@ function createPromosRepository(db) {
     };
   }
 
-  function subscribe(email, lang, defaultPercent = 10) {
+  function subscribe(email, lang, defaultPercent = 0) {
     const cleanEmail = String(email || "").trim().toLowerCase();
     const cleanLang = lang === "ar" ? "ar" : "en";
 
     db.exec("BEGIN");
     try {
       qUpsertSub.run(cleanEmail, cleanLang);
-      let promo = qSubPromo.get(cleanEmail);
-      if (!promo) {
-        let code = generatePromoCode(`RAMLA${defaultPercent}`);
-        while (qGetPromo.get(code)) {
-          code = generatePromoCode(`RAMLA${defaultPercent}`);
+      let promo = null;
+      if (defaultPercent > 0) {
+        promo = qSubPromo.get(cleanEmail);
+        if (!promo) {
+          let code = generatePromoCode(`RAMLA${defaultPercent}`);
+          while (qGetPromo.get(code)) {
+            code = generatePromoCode(`RAMLA${defaultPercent}`);
+          }
+          qUpsertPromo.run(code, defaultPercent, 1, 0, null, 1, cleanEmail);
+          promo = qGetPromo.get(code);
         }
-        qUpsertPromo.run(code, defaultPercent, 1, 0, null, 1, cleanEmail);
-        promo = qGetPromo.get(code);
       }
       db.exec("COMMIT");
-      const alreadyUsed = promo.max_uses !== null && promo.uses_count >= promo.max_uses;
+      const alreadyUsed = promo
+        ? promo.max_uses !== null && promo.uses_count >= promo.max_uses
+        : false;
       return {
         email: cleanEmail,
         lang: cleanLang,
-        code: promo.code,
+        code: promo ? promo.code : null,
         alreadyUsed,
       };
     } catch (err) {

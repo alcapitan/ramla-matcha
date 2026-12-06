@@ -319,7 +319,7 @@
     onScroll();
   }
 
-  /* ---------------- popup -10% ---------------- */
+  /* ---------------- popup newsletter ---------------- */
   function popup() {
     if (LS.get("ramla_popup_done", false)) return;
     if (["checkout", "thanks"].includes(document.body.dataset.page)) return;
@@ -337,7 +337,6 @@
         <div class="modal-body">
           <div class="pop-form">
             <span class="eyebrow">Ramla رملة</span>
-            <div class="big"><span data-i18n="pop.big"></span> <span style="font-size:.4em" data-i18n="pop.off"></span></div>
             <h2 id="pop-title" data-i18n="pop.title"></h2>
             <p data-i18n="pop.text"></p>
             <form novalidate>
@@ -395,14 +394,7 @@
         if (!r.ok) throw new Error(d.error || "err");
         LS.set("ramla_popup_done", true);
         const ok = m.querySelector(".modal-success");
-        if (d.alreadyUsed)
-          ok.innerHTML = `<h2>🌿</h2><p>${R.t("pop.used")}</p>`;
-        else if (d.code) {
-          ok.innerHTML = `<h2>${R.t("pop.codeTitle")}</h2><p>${R.t("pop.codeText")}</p><div class="code" dir="ltr">${R.esc(d.code)}</div>`;
-          LS.set("ramla_code", d.code);
-        } else
-          ok.innerHTML = `<h2>${R.t("pop.okTitle")}</h2><p>${R.t("pop.okText")}</p>`;
-        ok.innerHTML += `<button class="btn" style="margin-top:8px">${R.t("pop.shop")}</button>`;
+        ok.innerHTML = `<h2>${R.t("pop.okTitle")}</h2><p>${R.t("pop.okText")}</p><button class="btn" style="margin-top:8px">${R.t("pop.shop")}</button>`;
         ok.querySelector(".btn").addEventListener("click", () => {
           close();
           if (document.body.dataset.page !== "shop") location.href = "/shop";

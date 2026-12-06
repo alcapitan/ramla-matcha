@@ -177,27 +177,25 @@ const fmt = (n) =>
     .toLocaleString("fr-FR")
     .replace(/[\s\u00a0\u202f]/g, "\u202F")}\u2069 DA`;
 
-function welcomeEmail(code, lang, email, percent, instagram) {
+function welcomeEmail(lang, email, instagram) {
   const ar = lang === "ar";
   const t = ar
     ? {
-        sub: `هديتك من رملة: خصم ${percent}٪ 🍵`,
-        hi: "مرحبًا بكِ في مجتمع رملة",
-        p: `شكرًا لانضمامك إلينا. هذا رمزك للحصول على خصم ${percent}٪ على طلبك الأول:`,
-        how: "أدخلي الرمز في صفحة الطلب.",
-        cta: "تسوّقي الآن",
+        sub: "أهلًا بكِ في رملة 🍵",
+        hi: "أهلًا بكِ في مجتمع رملة",
+        p: "شكرًا لاشتراككِ في نشرتنا. سنكتب لكِ بين الحين والآخر لنشارككِ وصفات الماتشا وعودة المنتجات والإصدارات الجديدة من رملة.",
+        cta: "تصفّحي المتجر",
         dir: "rtl",
-        why: "تصلك هذه الرسالة لأنكِ سجّلتِ في موقع رملة.",
+        why: "تصلك هذه الرسالة لأنكِ سجّلتِ في نشرة موقع رملة.",
         unsub: "إلغاء الاشتراك",
       }
     : {
-        sub: `Your Ramla gift: ${percent}% off 🍵`,
+        sub: "Welcome to Ramla 🍵",
         hi: "Welcome to the Ramla community",
-        p: `Thank you for joining us. Here is your code for ${percent}% off your first order:`,
-        how: "Enter it at checkout.",
-        cta: "Shop now",
+        p: "Thank you for joining our newsletter. We’ll write now and then to share matcha recipes, restocks, and new drops from Ramla.",
+        cta: "Explore the shop",
         dir: "ltr",
-        why: "You are receiving this email because you signed up on the Ramla website.",
+        why: "You are receiving this email because you subscribed to the Ramla newsletter.",
         unsub: "Unsubscribe",
       };
   const unsub = unsubUrl(email, lang);
@@ -208,9 +206,7 @@ function welcomeEmail(code, lang, email, percent, instagram) {
   <tr><td style="padding:36px 36px 40px;text-align:center">
     <img style="height: 52px;margin-bottom:18px;" src="${SITE_URL}/img/logo.png" alt="Ramla رملة Matcha logo">
     <h1 style="font-size:22px;font-weight:normal;margin:0 0 12px">${t.hi}</h1>
-    <p style="font-size:15px;line-height:1.6;margin:0 0 24px;color:#4a4a42">${t.p}</p>
-    <div style="display:inline-block;border:1.5px dashed #1E4A2C;border-radius:12px;padding:16px 28px;font-family:'Courier New',monospace;font-size:24px;letter-spacing:3px;color:#1E4A2C;background:#fff">${esc(code)}</div>
-    <p style="font-size:13px;color:#6b6b60;margin:18px 0 28px">${t.how}</p>
+    <p style="font-size:15px;line-height:1.6;margin:0 0 28px;color:#4a4a42">${t.p}</p>
     <a href="${SITE_URL}/shop" style="display:inline-block;background:#1E4A2C;color:#F8F4EC;text-decoration:none;padding:14px 34px;border-radius:999px;font-size:14px;letter-spacing:1px">${t.cta}</a>
   </td></tr></table>
   <p style="font-size:12px;color:#8a8a7e;margin-top:18px">@${esc(instagram)}</p>
@@ -220,7 +216,7 @@ function welcomeEmail(code, lang, email, percent, instagram) {
   return {
     subject: t.sub,
     html,
-    text: `${t.hi}\n\n${t.p}\n\n${code}\n\n${t.how}\n${SITE_URL}/shop\n\n--\n${t.why}\n${t.unsub}: ${unsub}`,
+    text: `${t.hi}\n\n${t.p}\n\n${SITE_URL}/shop\n\n--\n${t.why}\n${t.unsub}: ${unsub}`,
     headers: {
       "List-Unsubscribe": `<${unsub}>`,
       "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
@@ -355,24 +351,17 @@ app.post("/api/subscribe", rateLimit(8, 10 * 60 * 1000), async (req, res) => {
     return res.status(400).json({ error: "invalid_email" });
 
   const settings = settingsRepo.getAll();
-  const sub = promosRepo.subscribe(email, lang, settings.discountPercent);
-  if (sub.alreadyUsed) return res.json({ ok: true, alreadyUsed: true });
+  promosRepo.subscribe(email, lang);
 
   try {
     const sent = await sendMail({
       to: email,
-      ...welcomeEmail(
-        sub.code,
-        lang,
-        email,
-        settings.discountPercent,
-        settings.instagram,
-      ),
+      ...welcomeEmail(lang, email, settings.instagram),
     });
-    res.json({ ok: true, emailed: sent, code: sent ? undefined : sub.code });
+    res.json({ ok: true, emailed: sent });
   } catch (e) {
     console.error("[subscribe] envoi échoué", e.message);
-    res.json({ ok: true, emailed: false, code: sub.code });
+    res.json({ ok: true, emailed: false });
   }
 });
 

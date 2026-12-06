@@ -1547,19 +1547,10 @@ html[lang="ar"] .pullquote {
     flex-direction: column;
     justify-content: center;
 }
-.modal-body .big {
-    font-family: var(--serif);
-    font-size: clamp(3.4rem, 8vw, 5.4rem);
-    line-height: 0.9;
-    color: var(--matcha);
-}
-html[lang="ar"] .modal-body .big {
-    font-family: var(--arabic);
-    font-weight: 600;
-}
 .modal-body h2 {
-    font-size: clamp(1.5rem, 3vw, 2rem);
-    margin: 8px 0 12px;
+    font-size: clamp(1.6rem, 3.2vw, 2.2rem);
+    line-height: 1.15;
+    margin: 10px 0 12px;
 }
 .modal-body p {
     color: var(--muted);
@@ -1569,7 +1560,13 @@ html[lang="ar"] .modal-body .big {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin-top: 8px;
+    margin-top: 14px;
+}
+.modal-body .promo-msg {
+    margin: 0;
+}
+.modal-body .promo-msg:empty {
+    display: none;
 }
 .modal-body input[type="email"] {
     border: 1.5px solid var(--line);
@@ -1603,19 +1600,6 @@ html[lang="ar"] .modal-body .big {
 .modal-fine {
     font-size: 0.74rem !important;
     margin-top: 12px;
-}
-.modal-success .code {
-    font-family: var(--mono);
-    font-size: 1.3rem;
-    letter-spacing: 0.1em;
-    color: var(--matcha);
-    border: 1.5px dashed var(--matcha);
-    border-radius: 12px;
-    padding: 12px 18px;
-    display: inline-block;
-    margin: 6px 0 14px;
-    background: #fff;
-    user-select: all;
 }
 @media (max-width: 680px) {
     .modal-card {
@@ -2017,8 +2001,7 @@ section[style*="background:var(--matcha)"] .pullquote {
 .field textarea,
 .choice label,
 .promo input,
-.modal-body input[type="email"],
-.modal-success .code {
+.modal-body input[type="email"] {
     background: var(--field);
 }
 .form-error {

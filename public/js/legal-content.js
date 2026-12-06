@@ -27,16 +27,16 @@ window.LEGAL = {
 <p>The name “Ramla رملة”, the logo, the photos, the texts and the design of this website belong to {{brand}}. Any reproduction or use, in whole or in part, without prior written permission is prohibited.</p>
 
 <h2 id="privacy">4. Personal data</h2>
-<p>We collect only the data we need to process your order and to send you your welcome offer, in accordance with Algerian Law No. 18-07 on the protection of personal data, as amended.</p>
+<p>We collect only the data we need to process your order and to send you our newsletter, in accordance with Algerian Law No. 18-07 on the protection of personal data, as amended.</p>
 <h3>What we collect</h3>
 <ul>
   <li><b>When you order:</b> first name, last name, phone number, wilaya, commune, delivery address, and optionally your email and a note.</li>
-  <li><b>When you sign up for the 10% offer:</b> your email address and your language.</li>
+  <li><b>When you sign up for the newsletter:</b> your email address and your language.</li>
 </ul>
 <h3>Why we use it</h3>
 <ul>
   <li>To confirm your order with you on WhatsApp, prepare it and deliver it.</li>
-  <li>To send you your discount code and, if you signed up, news about Ramla.</li>
+  <li>To send you our newsletter and news about Ramla if you signed up.</li>
   <li>To answer your questions and handle any complaint.</li>
 </ul>
 <h3>Who receives it</h3>
@@ -81,8 +81,8 @@ Phone: {{phone}} — WhatsApp: {{whatsapp}} — Email: {{email}}</p>
 </ol>
 <p>An order number is shown on screen. We then contact you on WhatsApp to confirm your order before shipping it. We may cancel an order if the information is incomplete or incorrect, or if we cannot reach you after several attempts.</p>
 
-<h2>6. Discount code</h2>
-<p>The 10% welcome code is personal, valid once, on a first order, for one person / email address. It applies to the products (not to delivery fees) and cannot be combined with any other offer.</p>
+<h2>6. Discount codes</h2>
+<p>Any promotional code issued by Ramla is subject to its stated conditions of validity. It applies to the products (not to delivery fees) and cannot be combined with any other offer.</p>
 
 <h2>7. Payment</h2>
 <p>Payment is made <b>in cash on delivery</b>, to the delivery agent, for the total amount shown in your order (products + delivery − any discount). No payment is made on the website and we never ask for your bank details.</p>
@@ -141,16 +141,16 @@ Phone: {{phone}} — WhatsApp: {{whatsapp}} — Email: {{email}}</p>
 الماتشا منتج غذائي: احفظيه في مكان بارد وجاف بعيدًا عن الضوء، وأغلقي العلبة جيدًا بعد الاستعمال. تاريخ الصلاحية ورقم الحصة مطبوعان على الملصق.</p>
 
 <h2 id="privacy">4. البيانات الشخصية</h2>
-<p>لا نجمع إلا البيانات الضرورية لمعالجة طلبك ولإرسال عرض الترحيب، وفقًا للقانون الجزائري رقم 18-07 المتعلق بحماية الأشخاص الطبيعيين في مجال معالجة المعطيات ذات الطابع الشخصي، المعدّل.</p>
+<p>لا نجمع إلا البيانات الضرورية لمعالجة طلبك ولإرسال نشرتنا البريدية، وفقًا للقانون الجزائري رقم 18-07 المتعلق بحماية الأشخاص الطبيعيين في مجال معالجة المعطيات ذات الطابع الشخصي، المعدّل.</p>
 <h3>ما الذي نجمعه</h3>
 <ul>
   <li><b>عند الطلب:</b> الاسم، اللقب، رقم الهاتف، الولاية، البلدية، عنوان التوصيل، واختياريًا البريد الإلكتروني وملاحظة.</li>
-  <li><b>عند التسجيل في عرض 15٪:</b> بريدك الإلكتروني ولغتك.</li>
+  <li><b>عند الاشتراك في النشرة البريدية:</b> بريدك الإلكتروني ولغتك.</li>
 </ul>
 <h3>لماذا نستعملها</h3>
 <ul>
   <li>لتأكيد طلبك معك عبر واتساب وتحضيره وتوصيله.</li>
-  <li>لإرسال رمز التخفيض، وأخبار رملة إن كنتِ مسجّلة.</li>
+  <li>لإرسال نشرتنا البريدية وأخبار رملة إن كنتِ مشتركة.</li>
   <li>للإجابة عن أسئلتك ومعالجة أي شكوى.</li>
 </ul>
 <h3>من يستلمها</h3>
@@ -195,8 +195,8 @@ Phone: {{phone}} — WhatsApp: {{whatsapp}} — Email: {{email}}</p>
 </ol>
 <p>يظهر رقم الطلب على الشاشة. بعد ذلك نتواصل معك عبر واتساب لتأكيد الطلب قبل إرساله. يمكننا إلغاء الطلب إذا كانت المعلومات ناقصة أو غير صحيحة، أو إذا تعذّر الاتصال بك بعد عدة محاولات.</p>
 
-<h2>6. رمز التخفيض</h2>
-<p>رمز الترحيب (15٪) شخصي، صالح لمرة واحدة، على الطلب الأول، لشخص واحد / بريد إلكتروني واحد. يُطبَّق على المنتجات (وليس على مصاريف التوصيل)، ولا يُجمع مع أي عرض آخر.</p>
+<h2>6. رموز التخفيض</h2>
+<p>يخضع أي رمز تخفيض تصدره رملة لشروط صلاحيته المحدّدة. يُطبَّق على المنتجات (وليس على مصاريف التوصيل)، ولا يُجمع مع أي عرض آخر.</p>
 
 <h2>7. الدفع</h2>
 <p>يتم الدفع <b>نقدًا عند الاستلام</b> لعون التوصيل، بالمبلغ الإجمالي المعروض في طلبك (المنتجات + التوصيل − التخفيض إن وُجد). لا يتم أي دفع عبر الموقع، ولا نطلب أبدًا معلوماتك البنكية.</p>

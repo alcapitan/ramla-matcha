@@ -2,7 +2,7 @@
    Pour modifier un texte : change la valeur dans les deux langues. */
 window.I18N = {
   en: {
-    announce: "Cash on delivery · 58 wilayas · 10% off your first order",
+    announce: "Cash on delivery · 58 wilayas",
     announce2:
       "Please note: The website will be closed from December 21 through 27 !",
     "nav.shop": "Shop",
@@ -65,9 +65,14 @@ window.I18N = {
     "tag.essential": "Essential",
     "btn.add": "Add to cart",
     "btn.added": "Added ✓",
+    "btn.updateCart": "Update cart",
     "btn.outOfStock": "Out of stock",
+    "btn.maxReached": "Max in cart",
     "btn.view": "View",
 
+    "stock.limit": "Only {{n}} left in stock.",
+    "stock.overbooked":
+      "Some items in your cart exceed available stock. Please adjust quantities before ordering.",
     "shop.unavailable": "This product is currently unavailable.",
 
     "shop.eyebrow": "Ramla رملة · 30 g",
@@ -207,8 +212,7 @@ window.I18N = {
     "ty.cta": "Back to the shop",
 
     "unsub.title": "Unsubscribe",
-    "unsub.text":
-      "You will no longer receive news from Ramla by email. Your discount code stays valid.",
+    "unsub.text": "You will no longer receive news from Ramla by email.",
     "unsub.btn": "Confirm unsubscription",
     "unsub.okTitle": "You are unsubscribed",
     "unsub.okText":
@@ -217,25 +221,20 @@ window.I18N = {
     "unsub.badText":
       "This link is not valid. Contact us on WhatsApp or by email and we will remove you from the list.",
 
-    "pop.big": "10%",
-    "pop.off": "off",
-    "pop.title": "Join the Ramla community",
+    "pop.title": "A touch of Ramla in your inbox",
     "pop.text":
-      "Enter your email and receive your 10% discount code for your first order.",
+      "Matcha recipes, restocks, and new drops — shared gently whenever there’s something worth telling you.",
     "pop.email": "Your email address",
-    "pop.cta": "Get my code",
+    "pop.cta": "Join us",
     "pop.sending": "Sending…",
     "pop.fine":
-      'No spam. Just matcha, recipes and new drops. <a href="/legal#privacy" target="_blank">Privacy</a>',
+      'Only the good stuff, unsubscribe anytime. <a href="/legal#privacy" target="_blank">Privacy</a>',
     "pop.close": "Close",
-    "pop.okTitle": "Check your inbox ✉️",
-    "pop.okText": "Your 10% code is on its way. Enter it at checkout.",
-    "pop.codeTitle": "Here is your code",
-    "pop.codeText": "Copy it and enter it at checkout:",
-    "pop.used":
-      "You have already used your welcome code. Thank you for being part of the community!",
+    "pop.okTitle": "You’re in 🍵",
+    "pop.okText":
+      "Thank you for joining us. We’ll write soon with recipes, restocks, and quiet moments from Ramla.",
     "pop.err": "Please enter a valid email address.",
-    "pop.shop": "Start shopping",
+    "pop.shop": "Explore the shop",
 
     "foot.shop": "Shop",
     "foot.info": "Information",
@@ -251,7 +250,7 @@ window.I18N = {
   },
 
   ar: {
-    announce: "الدفع عند الاستلام · 58 ولاية · خصم 10٪ على طلبك الأول",
+    announce: "الدفع عند الاستلام · 58 ولاية",
     announce2:
       "تنبيه: سيتم إغلاق الموقع الإلكتروني في الفترة من 21 إلى 27 ديسمبر!",
     "nav.shop": "المتجر",
@@ -314,9 +313,14 @@ window.I18N = {
     "tag.essential": "أساسي",
     "btn.add": "أضيفي إلى السلة",
     "btn.added": "تمت الإضافة ✓",
+    "btn.updateCart": "تحديث السلة",
     "btn.outOfStock": "غير متوفّر",
+    "btn.maxReached": "الحد الأقصى في السلة",
     "btn.view": "عرض",
 
+    "stock.limit": "متوفّر {{n}} فقط في المخزون.",
+    "stock.overbooked":
+      "بعض المنتجات في سلّتك تتجاوز المخزون المتوفّر. يرجى تعديل الكميات قبل إتمام الطلب.",
     "shop.unavailable": "هذا المنتج غير متوفّر حاليًا.",
 
     "shop.eyebrow": "رملة · 30 غ",
@@ -453,8 +457,7 @@ window.I18N = {
     "ty.cta": "العودة إلى المتجر",
 
     "unsub.title": "إلغاء الاشتراك",
-    "unsub.text":
-      "لن تصلك أخبار رملة عبر البريد الإلكتروني بعد الآن. يبقى رمز التخفيض الخاص بك صالحًا.",
+    "unsub.text": "لن تصلك أخبار رملة عبر البريد الإلكتروني بعد الآن.",
     "unsub.btn": "تأكيد إلغاء الاشتراك",
     "unsub.okTitle": "تم إلغاء اشتراكك",
     "unsub.okText":
@@ -463,23 +466,20 @@ window.I18N = {
     "unsub.badText":
       "هذا الرابط غير صالح. تواصلي معنا عبر واتساب أو البريد الإلكتروني وسنحذفك من القائمة.",
 
-    "pop.big": "10٪",
-    "pop.off": "تخفيض",
-    "pop.title": "انضمّي إلى مجتمع رملة",
-    "pop.text": "أدخلي بريدك الإلكتروني واحصلي على رمز تخفيض 10٪ لطلبك الأول.",
-    "pop.email": "بريدك الإلكتروني",
-    "pop.cta": "أريد رمزي",
+    "pop.title": "انضموا إلى RAMLA عبر بريدكم الإلكتروني",
+    "pop.text":
+      "وصفات الماتشا، عودة المنتجات للمخزون، وكل جديد من RAMLA — نشارك معاكم كل جديد.",
+    "pop.email": "عنوان بريدكم الإلكتروني",
+    "pop.cta": "انضموا إلينا",
     "pop.sending": "جارٍ الإرسال…",
     "pop.fine":
-      'لا رسائل مزعجة. فقط ماتشا ووصفات وإصدارات جديدة. <a href="/legal#privacy" target="_blank">حماية البيانات</a>',
+      'يمكنكم إلغاء الاشتراك في أي وقت.<br>لا رسائل مزعجة. فقط ماتشا ووصفات وإصدارات جديدة. <a href="/legal#privacy" target="_blank">حماية البيانات</a>',
     "pop.close": "إغلاق",
-    "pop.okTitle": "تفقّدي بريدك ✉️",
-    "pop.okText": "رمز التخفيض 10٪ في الطريق إليكِ. أدخليه عند إتمام الطلب.",
-    "pop.codeTitle": "هذا رمزك",
-    "pop.codeText": "انسخيه وأدخليه عند إتمام الطلب:",
-    "pop.used": "لقد استعملتِ رمز الترحيب من قبل. شكرًا لأنكِ جزء من المجتمع!",
+    "pop.okTitle": "أهلًا بكِ معنا 🍵",
+    "pop.okText":
+      "شكرًا لانضمامكِ إلينا. سنكتب لكِ قريبًا بوصفاتنا وجديد رملة ولحظاتنا الهادئة.",
     "pop.err": "يرجى إدخال بريد إلكتروني صحيح.",
-    "pop.shop": "ابدئي التسوّق",
+    "pop.shop": "تصفّحي المتجر",
 
     "foot.shop": "المتجر",
     "foot.info": "معلومات",
