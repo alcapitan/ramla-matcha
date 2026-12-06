@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex, nofollow" />
+        <title>Connexion — Ramla رملة Admin</title>
+        <link rel="icon" href="/img/logo.png" type="image/png" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Fraunces:opsz,wght,SOFT@9..144,400..600,100&display=swap"
+        />
+        <style>
+            :root {
+                --cream: #efe9dd;
+                --ivory: #f8f4ec;
+                --sand: #e2d6bf;
+                --matcha: #1e4a2c;
+                --btn-hover: #163a22;
+                --on-accent: #f8f4ec;
+                --ink: #1b1b18;
+                --muted: #6b675c;
+                --line: #d9d0bf;
+                --field: #ffffff;
+                --danger: #9b3b2e;
+                --error-bg: #f6e6e3;
+                --shadow: 0 24px 56px -26px rgba(40, 35, 20, 0.32);
+                --serif: "Fraunces", Georgia, serif;
+                --sans: "DM Sans", system-ui, -apple-system, sans-serif;
+                --mono: "Courier Prime", "Courier New", monospace;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    color-scheme: dark;
+                    --cream: #12150f;
+                    --ivory: #1b1f18;
+                    --sand: #262b22;
+                    --matcha: #a9cf8f;
+                    --btn-hover: #c2e3aa;
+                    --on-accent: #12150f;
+                    --ink: #ece6d8;
+                    --muted: #a7a08f;
+                    --line: #31372c;
+                    --field: #20251c;
+                    --danger: #e2907f;
+                    --error-bg: #3a1f1a;
+                    --shadow: 0 24px 56px -24px rgba(0, 0, 0, 0.72);
+                }
+                .logo-light {
+                    display: none;
+                }
+                .logo-dark {
+                    display: block;
+                }
+            }
+            .logo-dark {
+                display: none;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            [hidden] {
+                display: none !important;
+            }
+            body {
+                margin: 0;
+                min-height: 100vh;
+                display: grid;
+                place-items: center;
+                padding: 24px 16px;
+                background:
+                    radial-gradient(
+                        900px 500px at 50% -10%,
+                        rgba(143, 174, 107, 0.14),
+                        transparent 70%
+                    ),
+                    var(--cream);
+                color: var(--ink);
+                font-family: var(--sans);
+                -webkit-font-smoothing: antialiased;
+            }
+            .card {
+                width: 100%;
+                max-width: 410px;
+                background: var(--ivory);
+                border-radius: 22px;
+                padding: 40px 34px 34px;
+                border: 1px solid var(--line);
+                box-shadow: var(--shadow);
+            }
+            .logo-wrap {
+                display: flex;
+                justify-content: center;
+                margin-bottom: 22px;
+            }
+            .logo-wrap img {
+                height: 46px;
+                width: auto;
+            }
+            .eyebrow {
+                display: block;
+                text-align: center;
+                font-family: var(--mono);
+                font-size: 0.72rem;
+                letter-spacing: 0.18em;
+                text-transform: uppercase;
+                color: var(--matcha);
+                margin-bottom: 8px;
+            }
+            h1 {
+                margin: 0 0 8px;
+                text-align: center;
+                font-family: var(--serif);
+                font-weight: 400;
+                font-size: 1.85rem;
+                letter-spacing: -0.01em;
+            }
+            .sub {
+                margin: 0 0 26px;
+                text-align: center;
+                color: var(--muted);
+                font-size: 0.92rem;
+            }
+            label {
+                display: block;
+                font-family: var(--mono);
+                font-size: 0.72rem;
+                letter-spacing: 0.12em;
+                text-transform: uppercase;
+                color: var(--muted);
+                margin-bottom: 7px;
+            }
+            input {
+                width: 100%;
+                font: inherit;
+                padding: 13px 15px;
+                border-radius: 12px;
+                border: 1px solid var(--line);
+                background: var(--field);
+                color: var(--ink);
+                margin-bottom: 16px;
+                transition:
+                    border-color 0.2s,
+                    box-shadow 0.2s;
+            }
+            input:focus {
+                outline: none;
+                border-color: var(--matcha);
+                box-shadow: 0 0 0 3px rgba(30, 74, 44, 0.14);
+            }
+            button {
+                width: 100%;
+                font: inherit;
+                font-size: 0.86rem;
+                font-weight: 500;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                padding: 14px 20px;
+                border-radius: 999px;
+                border: 1.5px solid var(--matcha);
+                background: var(--matcha);
+                color: var(--on-accent);
+                cursor: pointer;
+                transition:
+                    transform 0.2s ease,
+                    background 0.2s;
+            }
+            button:hover {
+                transform: translateY(-1px);
+                background: var(--btn-hover);
+            }
+            button:disabled {
+                opacity: 0.55;
+                cursor: wait;
+                transform: none;
+            }
+            .err {
+                background: var(--error-bg);
+                color: var(--danger);
+                font-size: 0.88rem;
+                text-align: center;
+                padding: 10px 14px;
+                border-radius: 10px;
+                margin: 0 0 16px;
+            }
+            .back {
+                display: block;
+                text-align: center;
+                margin-top: 22px;
+                font-family: var(--mono);
+                font-size: 0.75rem;
+                letter-spacing: 0.12em;
+                text-transform: uppercase;
+                color: var(--muted);
+                text-decoration: none;
+            }
+            .back:hover {
+                color: var(--matcha);
+            }
+        </style>
+    </head>
+    <body>
+        <main class="card">
+            <div class="logo-wrap">
+                <img class="logo-light" src="/img/logo.png" alt="Ramla رملة Matcha" />
+                <img class="logo-dark" src="/img/logo-darkmode.png" alt="Ramla رملة Matcha" />
+            </div>
+            <span class="eyebrow">Back-office</span>
+            <h1>Espace gestion</h1>
+            <p class="sub">Commandes, catalogue et paramètres de la boutique</p>
+            <p class="err" id="err" hidden></p>
+            <form id="login-form">
+                <label for="password">Mot de passe</label>
+                <input
+                    id="password"
+                    type="password"
+                    autocomplete="current-password"
+                    placeholder="••••••••••••"
+                    required
+                    autofocus
+                />
+                <button type="submit" id="submit">Se connecter</button>
+            </form>
+            <a class="back" href="/">← Retour à la boutique</a>
+        </main>
+        <script>
+            const form = document.getElementById("login-form");
+            const err = document.getElementById("err");
+            const btn = document.getElementById("submit");
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                err.hidden = true;
+                btn.disabled = true;
+                try {
+                    const r = await fetch("/api/admin/login", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            password: document.getElementById("password").value,
+                        }),
+                    });
+                    if (!r.ok) {
+                        const d = await r.json().catch(() => ({}));
+                        err.textContent =
+                            d.error === "too_many_requests"
+                                ? "Trop de tentatives. Réessaye dans quelques minutes."
+                                : "Mot de passe incorrect.";
+                        err.hidden = false;
+                        btn.disabled = false;
+                        return;
+                    }
+                    location.replace("/admin");
+                } catch {
+                    err.textContent = "Erreur réseau.";
+                    err.hidden = false;
+                    btn.disabled = false;
+                }
+            });
+        </script>
+    </body>
+</html>
