@@ -13,6 +13,7 @@ RUN npm install --omit=dev --no-audit --no-fund && npm cache clean --force
 
 # Code + site
 COPY server.js wilayas.js ./
+COPY db ./db
 COPY config ./config
 COPY admin ./admin
 COPY public ./public
