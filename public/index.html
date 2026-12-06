@@ -102,10 +102,11 @@
                         <div class="hero-cta reveal" style="margin-top: 34px">
                             <a
                                 class="btn"
+                                id="feat-cta"
                                 href="/shop"
                                 data-i18n="feat.cta"
                             ></a>
-                            <span class="price" data-price="matcha-30g"></span>
+                            <span class="price" id="feat-price"></span>
                         </div>
                     </div>
                 </div>
@@ -245,6 +246,7 @@
                     ></p>
                     <a
                         class="btn light reveal"
+                        id="insta-btn"
                         href="https://instagram.com/ramla.matchadz"
                         target="_blank"
                         rel="noopener"
@@ -270,9 +272,21 @@
                 }
                 async function products() {
                     const shop = await R.shop();
+                    const instaBtn = document.getElementById("insta-btn");
+                    if (instaBtn && shop.instagram) {
+                        instaBtn.href = "https://instagram.com/" + shop.instagram;
+                        instaBtn.textContent = "@" + shop.instagram;
+                    }
+                    const flagship = await R.flagship();
+                    const featPrice = document.getElementById("feat-price");
+                    const featCta = document.getElementById("feat-cta");
+                    if (flagship) {
+                        if (featPrice) featPrice.innerHTML = R.priceHtml(flagship);
+                        if (featCta) featCta.href = R.productUrl(flagship);
+                    }
                     document.getElementById("home-products").innerHTML =
                         shop.products
-                            .filter((p) => p.id !== "matcha-30g")
+                            .filter((p) => !flagship || p.id !== flagship.id)
                             .map(R.productCard)
                             .join("");
                     R.refreshProductNames();

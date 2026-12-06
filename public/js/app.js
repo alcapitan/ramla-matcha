@@ -80,7 +80,29 @@
       return r.json();
     }));
   R.product = async (id) => (await R.shop()).products.find((p) => p.id === id);
-  R.pname = (p) => p.name[lang] || p.name.en;
+  R.flagship = async () => {
+    const { products } = await R.shop();
+    return products.find((p) => p.category === "matcha") || products[0] || null;
+  };
+  R.productUrl = (p) =>
+    p.category === "matcha"
+      ? "/shop?id=" + encodeURIComponent(p.id)
+      : "/accessories#" + encodeURIComponent(p.id);
+  R.pname = (p) => p.name?.[lang] || p.name?.en || Object.values(p.name || {})[0] || p.id;
+  R.pdesc = (p) =>
+    p.shortDescription?.[lang] ||
+    p.shortDescription?.en ||
+    p.description?.[lang] ||
+    p.description?.en ||
+    "";
+  R.plongdesc = (p) =>
+    p.description?.[lang] ||
+    p.description?.en ||
+    R.pdesc(p);
+  R.priceHtml = (p) =>
+    p.compareAtPrice
+      ? `<s style="opacity:.55;margin-inline-end:8px;font-weight:400">${R.money(p.compareAtPrice)}</s>${R.money(p.price)}`
+      : R.money(p.price);
 
   // Les illustrations .svg sont insérées dans la page pour profiter des polices du site.
   const svgCache = {};
@@ -159,20 +181,21 @@
   };
 
   /* ---------------- carte produit ---------------- */
-  const TAGS = {
-    "matcha-30g": "tag.bestseller",
-    whisk: "tag.essential",
-    tote: "tag.new",
-    cap: "tag.new",
-  };
   R.productCard = function (p) {
-    const href = p.id === "matcha-30g" ? "/shop" : "/accessories#" + p.id;
-    return `<article class="product-card reveal" id="card-${p.id}">
-      <a class="visual" href="${href}">${R.visual(p.image, R.pname(p))}<span class="tag" data-i18n="${TAGS[p.id] || "tag.new"}">${R.t(TAGS[p.id] || "tag.new")}</span></a>
-      <h3 data-pname="${p.id}">${R.esc(R.pname(p))}</h3>
-      <p class="desc" data-i18n="p.${p.id}.desc">${R.t("p." + p.id + ".desc")}</p>
-      <div class="row"><span class="price">${R.money(p.price)}</span>
-      <button class="add-mini" data-add="${p.id}" data-i18n="btn.add">${R.t("btn.add")}</button></div>
+    const href = R.productUrl(p);
+    const badgeHtml = p.badge
+      ? `<span class="tag" data-i18n="tag.${R.esc(p.badge)}">${R.t("tag." + p.badge)}</span>`
+      : "";
+    const desc = R.pdesc(p);
+    const btnHtml = p.inStock
+      ? `<button class="add-mini" data-add="${R.esc(p.id)}" data-i18n="btn.add">${R.t("btn.add")}</button>`
+      : `<button class="add-mini" disabled style="opacity:.5;cursor:not-allowed" data-i18n="btn.outOfStock">${R.t("btn.outOfStock")}</button>`;
+    return `<article class="product-card reveal" id="card-${R.esc(p.id)}">
+      <a class="visual" href="${href}">${R.visual(p.image, R.pname(p))}${badgeHtml}</a>
+      <h3 data-pname="${R.esc(p.id)}">${R.esc(R.pname(p))}</h3>
+      <p class="desc" data-pdesc="${R.esc(p.id)}">${R.esc(desc)}</p>
+      <div class="row"><span class="price">${R.priceHtml(p)}</span>
+      ${btnHtml}</div>
     </article>`;
   };
   R.refreshProductNames = async function () {
@@ -181,9 +204,13 @@
       const p = shop.products.find((x) => x.id === el.dataset.pname);
       if (p) el.textContent = R.pname(p);
     });
+    document.querySelectorAll("[data-pdesc]").forEach((el) => {
+      const p = shop.products.find((x) => x.id === el.dataset.pdesc);
+      if (p) el.textContent = R.pdesc(p);
+    });
     document.querySelectorAll("[data-price]").forEach((el) => {
       const p = shop.products.find((x) => x.id === el.dataset.price);
-      if (p) el.textContent = R.money(p.price);
+      if (p) el.innerHTML = R.priceHtml(p);
     });
   };
   document.addEventListener("click", (e) => {
@@ -212,7 +239,7 @@
     const header = document.getElementById("site-header");
     if (header) {
       header.outerHTML = `
-      <div class="announce" style="background-color: var(--danger); font-size: 1rem;" data-i18n="announce2"></div>
+      <div class="announce" id="dynamic-announce" hidden></div>
       <div class="announce" data-i18n="announce"></div>
       <header class="site-header">
         <div class="wrap header-inner">
@@ -465,11 +492,36 @@
     applyTheme(choice);
   });
 
+  /* ---------------- bannière dynamique (SQLite settings) ---------------- */
+  R.refreshAnnouncement = async function () {
+    const el = document.getElementById("dynamic-announce");
+    if (!el) return;
+    try {
+      const s = await R.shop();
+      const a = s.announcement;
+      const text = a && a.active ? a[lang] || a.en || "" : "";
+      if (!text) {
+        el.hidden = true;
+        return;
+      }
+      el.textContent = text;
+      el.style.backgroundColor = a.level === "danger" ? "var(--danger)" : "";
+      el.style.fontSize = a.level === "danger" ? "1rem" : "";
+      el.hidden = false;
+    } catch {
+      /* ignore */
+    }
+  };
+
   /* ---------------- démarrage ---------------- */
   renderChrome();
   R.applyLang();
+  R.refreshAnnouncement();
   R.cart.renderCount();
-  document.addEventListener("langchange", R.refreshProductNames);
+  document.addEventListener("langchange", () => {
+    R.refreshProductNames();
+    R.refreshAnnouncement();
+  });
   window.addEventListener("storage", (e) => {
     if (e.key === "ramla_cart") R.cart.renderCount();
   });

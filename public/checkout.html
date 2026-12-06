@@ -279,12 +279,19 @@
                     return;
                 }
 
-                // null = mode de livraison pas disponible dans cette wilaya ("desk": null dans shop.json)
+                // null = mode de livraison pas disponible dans cette wilaya (deskFee: null dans SQLite)
+                function selectedWilaya() {
+                    const code = $("wilaya").value;
+                    if (!code) return null;
+                    return (
+                        shop.wilayas.find((w) => String(w.code) === String(code)) ||
+                        null
+                    );
+                }
                 function feeFor(type) {
-                    const o = shop.delivery.overrides?.[$("wilaya").value];
-                    return o && Object.prototype.hasOwnProperty.call(o, type)
-                        ? o[type]
-                        : shop.delivery[type];
+                    const w = selectedWilaya();
+                    if (!w) return null;
+                    return type === "desk" ? w.deskFee : w.homeFee;
                 }
                 function fee() {
                     if (!$("wilaya").value) return null;
@@ -323,7 +330,8 @@
                     const deskRadio = form.querySelector(
                         'input[name="deliveryType"][value="desk"]',
                     );
-                    const deskOff = feeFor("desk") == null;
+                    const hasWilaya = Boolean(selectedWilaya());
+                    const deskOff = hasWilaya && feeFor("desk") == null;
                     deskRadio.disabled = deskOff;
                     deskRadio.closest("label").style.opacity = deskOff
                         ? ".45"
@@ -341,6 +349,10 @@
                     $("sum-ship").style.fontFamily = f == null ? "inherit" : "";
                     $("sum-total").textContent = R.money(sub - disc + (f || 0));
                     document.querySelectorAll("[data-fee]").forEach((el) => {
+                        if (!hasWilaya) {
+                            el.textContent = "";
+                            return;
+                        }
                         const v = feeFor(el.dataset.fee);
                         el.textContent =
                             v == null ? R.t("co.unavailable") : R.money(v);
@@ -367,7 +379,7 @@
                         if (d.valid) {
                             promo = { code, percent: d.percent };
                             msg.className = "promo-msg ok";
-                            msg.textContent = R.t("co.promoOk");
+                            msg.textContent = R.t("co.promoOk").replace("10", String(d.percent));
                         } else if (!silent) {
                             msg.className = "promo-msg bad";
                             msg.textContent = R.t(

@@ -65,16 +65,10 @@ window.I18N = {
     "tag.essential": "Essential",
     "btn.add": "Add to cart",
     "btn.added": "Added ✓",
+    "btn.outOfStock": "Out of stock",
     "btn.view": "View",
 
-    "p.matcha-30g.desc":
-      "Ceremonial grade matcha in our signature stainless steel tin. Vibrant, smooth, lab-tested in Europe.",
-    "p.whisk.desc":
-      "Handcrafted bamboo chasen with 100 fine prongs, for a silky, frothy matcha every time.",
-    "p.tote.desc":
-      "Our cream canvas tote with the رملة Matcha logo. For the gym, the market and the beach.",
-    "p.cap.desc":
-      "The royal-blue cap with the رملة Matcha logo. Your new everyday favourite.",
+    "shop.unavailable": "This product is currently unavailable.",
 
     "shop.eyebrow": "Ramla رملة · 30 g",
     "shop.badge1": "🍃 Ceremonial grade",
@@ -320,16 +314,10 @@ window.I18N = {
     "tag.essential": "أساسي",
     "btn.add": "أضيفي إلى السلة",
     "btn.added": "تمت الإضافة ✓",
+    "btn.outOfStock": "غير متوفّر",
     "btn.view": "عرض",
 
-    "p.matcha-30g.desc":
-      "ماتشا سيريمونيال في علبتنا المميّزة من الفولاذ المقاوم للصدأ. زاهية، ناعمة، ومُختبَرة في أوروبا.",
-    "p.whisk.desc":
-      "مخفقة تشاسن مصنوعة يدويًا من الخيزران بمئة سنّ رفيع، لماتشا حريرية برغوة مثالية في كل مرة.",
-    "p.tote.desc":
-      "حقيبتنا القماشية بلون كريمي مع شعار رملة ماتشا. للنادي والسوق والشاطئ.",
-    "p.cap.desc":
-      "القبعة الزرقاء مع شعار رملة ماتشا. قطعتك المفضّلة الجديدة لكل يوم.",
+    "shop.unavailable": "هذا المنتج غير متوفّر حاليًا.",
 
     "shop.eyebrow": "رملة · 30 غ",
     "shop.badge1": "🍃 درجة سيريمونيال",

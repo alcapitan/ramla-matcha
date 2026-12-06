@@ -61,10 +61,10 @@
                 </div>
 
                 <div class="pdp-info">
-                    <span class="eyebrow" data-i18n="shop.eyebrow"></span>
-                    <h1 data-pname="matcha-30g">Ceremonial Matcha — 30g</h1>
-                    <span class="price" data-price="matcha-30g"></span>
-                    <p class="muted" data-i18n="shop.intro"></p>
+                    <span class="eyebrow" id="pdp-eyebrow" data-i18n="shop.eyebrow"></span>
+                    <h1 id="pdp-name"></h1>
+                    <span class="price" id="pdp-price"></span>
+                    <p class="muted" id="pdp-intro"></p>
                     <div class="badges">
                         <span data-i18n="shop.badge1"></span>
                     </div>
@@ -209,11 +209,22 @@
         <script>
             (async function () {
                 const R = window.Ramla;
-                const p = await R.product("matcha-30g");
+                const shop = await R.shop();
+                const paramId = new URLSearchParams(location.search).get("id");
+                const p =
+                    (paramId && shop.products.find((x) => x.id === paramId)) ||
+                    (await R.flagship());
+                if (!p) {
+                    document.querySelector(".pdp").innerHTML =
+                        `<div class="empty" style="grid-column:1/-1"><p class="muted">${R.t("shop.unavailable")}</p></div>`;
+                    return;
+                }
+
                 const g = document.getElementById("gallery");
                 const thumbs = document.getElementById("thumbs");
                 const dots = g.querySelector(".gallery-dots");
-                p.gallery.forEach((src, i) => {
+                const gallery = p.gallery && p.gallery.length ? p.gallery : [p.image].filter(Boolean);
+                gallery.forEach((src, i) => {
                     const img = document.createElement("img");
                     img.src = src;
                     img.alt = R.pname(p);
@@ -221,16 +232,17 @@
                     if (i > 1) img.loading = "lazy";
                     g.insertBefore(img, g.querySelector(".gallery-nav"));
                 });
-                thumbs.innerHTML = p.gallery
+                thumbs.innerHTML = gallery
                     .map(
                         (src, i) =>
                             `<button aria-label="${i + 1}"><img src="${src}" alt="" loading="lazy"></button>`,
                     )
                     .join("");
-                dots.innerHTML = p.gallery.map(() => "<span></span>").join("");
+                dots.innerHTML = gallery.map(() => "<span></span>").join("");
                 const imgs = [...g.querySelectorAll("img")];
                 let idx = 0;
                 function show(i) {
+                    if (!imgs.length) return;
                     idx = (i + imgs.length) % imgs.length;
                     imgs.forEach((im, k) =>
                         im.classList.toggle("active", k === idx),
@@ -263,11 +275,13 @@
                 });
                 show(0);
 
+                const maxQty = p.stock !== null ? Math.min(50, Math.max(1, p.stock)) : 50;
                 const qty = document.getElementById("qty");
+                qty.max = String(maxQty);
                 const clamp = () =>
                     (qty.value = Math.max(
                         1,
-                        Math.min(50, parseInt(qty.value, 10) || 1),
+                        Math.min(maxQty, parseInt(qty.value, 10) || 1),
                     ));
                 document.querySelectorAll("[data-step]").forEach((b) =>
                     b.addEventListener("click", () => {
@@ -278,30 +292,47 @@
                     }),
                 );
                 qty.addEventListener("change", clamp);
-                document
-                    .getElementById("add")
-                    .addEventListener("click", (e) => {
-                        clamp();
-                        R.cart.add("matcha-30g", Number(qty.value));
-                        const b = e.currentTarget;
-                        b.textContent = R.t("btn.added");
-                        setTimeout(
-                            () => (b.textContent = R.t("btn.add")),
-                            1600,
-                        );
-                    });
 
-                async function pair() {
-                    const shop = await R.shop();
+                const addBtn = document.getElementById("add");
+                function renderProductInfo() {
+                    document.getElementById("pdp-name").textContent = R.pname(p);
+                    document.getElementById("pdp-price").innerHTML = R.priceHtml(p);
+                    document.getElementById("pdp-intro").textContent = R.plongdesc(p);
+                    if (!p.inStock) {
+                        addBtn.disabled = true;
+                        addBtn.style.opacity = ".5";
+                        addBtn.textContent = R.t("btn.outOfStock");
+                    } else {
+                        addBtn.disabled = false;
+                        addBtn.style.opacity = "";
+                        addBtn.textContent = R.t("btn.add");
+                    }
+                }
+                addBtn.addEventListener("click", (e) => {
+                    if (!p.inStock) return;
+                    clamp();
+                    R.cart.add(p.id, Number(qty.value));
+                    const b = e.currentTarget;
+                    b.textContent = R.t("btn.added");
+                    setTimeout(
+                        () => (b.textContent = R.t("btn.add")),
+                        1600,
+                    );
+                });
+
+                function pair() {
                     document.getElementById("pair").innerHTML = shop.products
-                        .filter((x) => x.id !== "matcha-30g")
+                        .filter((x) => x.id !== p.id)
                         .map(R.productCard)
                         .join("");
                     R.observe();
                 }
+                renderProductInfo();
                 pair();
-                R.refreshProductNames();
-                document.addEventListener("langchange", pair);
+                document.addEventListener("langchange", () => {
+                    renderProductInfo();
+                    pair();
+                });
             })();
         </script>
     </body>

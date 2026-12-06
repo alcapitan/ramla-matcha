@@ -54,12 +54,12 @@
                         <h2 class="reveal" data-i18n="feat.title"></h2>
                         <p
                             class="muted reveal"
+                            id="flagship-desc"
                             style="margin: 20px 0 30px"
-                            data-i18n="p.matcha-30g.desc"
                         ></p>
                         <div class="hero-cta reveal">
-                            <a class="btn" href="/shop" data-i18n="feat.cta"></a
-                            ><span class="price" data-price="matcha-30g"></span>
+                            <a class="btn" id="flagship-cta" href="/shop" data-i18n="feat.cta"></a
+                            ><span class="price" id="flagship-price"></span>
                         </div>
                     </div>
                 </div>
@@ -74,20 +74,29 @@
                 const R = window.Ramla;
                 async function render() {
                     const shop = await R.shop();
+                    const flagship = await R.flagship();
+                    if (flagship) {
+                        const fd = document.getElementById("flagship-desc");
+                        const fp = document.getElementById("flagship-price");
+                        const fc = document.getElementById("flagship-cta");
+                        if (fd) fd.textContent = R.pdesc(flagship);
+                        if (fp) fp.innerHTML = R.priceHtml(flagship);
+                        if (fc) fc.href = R.productUrl(flagship);
+                    }
                     const acc = shop.products.filter(
-                        (p) => p.id !== "matcha-30g",
+                        (p) => p.category !== "matcha",
                     );
                     // Grande mise en page alternée : visuel + texte
                     document.getElementById("acc-list").innerHTML = acc
                         .map(
                             (p, i) => `
-          <article class="split ${i % 2 ? "reverse" : ""}" id="${p.id}" style="padding:clamp(28px,5vw,64px) 0;${i ? "border-top:1px solid var(--line)" : ""}">
+          <article class="split ${i % 2 ? "reverse" : ""}" id="${R.esc(p.id)}" style="padding:clamp(28px,5vw,64px) 0;${i ? "border-top:1px solid var(--line)" : ""}">
             <div class="frame ratio-45 reveal" style="background:var(--ivory)">${R.visual(p.image, R.pname(p))}</div>
             <div>
               <span class="eyebrow reveal">0${i + 1}</span>
-              <h2 class="reveal" data-pname="${p.id}">${R.esc(R.pname(p))}</h2>
-              <p class="muted reveal" style="margin:18px 0 22px;max-width:30em">${R.t("p." + p.id + ".desc")}</p>
-              <div class="hero-cta reveal"><button class="btn" data-add="${p.id}">${R.t("btn.add")}</button><span class="price">${R.money(p.price)}</span></div>
+              <h2 class="reveal" data-pname="${R.esc(p.id)}">${R.esc(R.pname(p))}</h2>
+              <p class="muted reveal" style="margin:18px 0 22px;max-width:30em" data-pdesc="${R.esc(p.id)}">${R.esc(R.pdesc(p))}</p>
+              <div class="hero-cta reveal">${p.inStock ? `<button class="btn" data-add="${R.esc(p.id)}">${R.t("btn.add")}</button>` : `<button class="btn" disabled style="opacity:.5">${R.t("btn.outOfStock")}</button>`}<span class="price">${R.priceHtml(p)}</span></div>
             </div>
           </article>`,
                         )

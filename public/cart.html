@@ -55,7 +55,7 @@
               .map(
                   (i) => `
             <div class="cart-line">
-              <a class="thumb" href="${i.id === "matcha-30g" ? "/shop" : "/accessories#" + i.id}">${R.visual(i.p.image, R.pname(i.p))}</a>
+              <a class="thumb" href="${R.productUrl(i.p)}">${R.visual(i.p.image, R.pname(i.p))}</a>
               <div>
                 <h3>${R.esc(R.pname(i.p))}</h3>
                 <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px">
