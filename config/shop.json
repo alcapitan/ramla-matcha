@@ -39,31 +39,6 @@
       "58": { "home": 1100, "desk": null }
     }
   },
-  "products": [
-    {
-      "id": "matcha-30g",
-      "price": 3900,
-      "image": "/img/tin-dark.webp",
-      "gallery": [
-        "/img/tin-dark.webp",
-        "/img/hands-tins.webp",
-        "/img/tins-stone.jpg",
-        "/img/matcha-iced.webp",
-        "/img/matcha-hot.webp",
-        "/img/powder.webp"
-      ],
-      "name": {
-        "en": "Ceremonial Matcha — 30g",
-        "ar": "ماتشا سيريمونيال — 30 غ"
-      }
-    },
-    {
-      "id": "whisk",
-      "price": 1800,
-      "image": "/img/whisk.jpg",
-      "name": { "en": "Bamboo Whisk (Chasen)", "ar": "مخفقة الخيزران (تشاسن)" }
-    }
-  ],
   "legal": {
     "brand": "Ramla رملة Matcha",
     "ownerName": "Isra MARREF",
