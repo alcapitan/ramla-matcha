@@ -30,7 +30,9 @@ L'application comprend le site vitrine/boutique, la gestion du panier, la collec
 ├── server.js                  # Serveur d'API Express, routage, envois d'e-mails et sécurité
 ├── wilayas.js                 # Référentiel des 58 wilayas d'Algérie et tarification
 ├── Dockerfile                 # Recette de conteneurisation de l'application
-├── docker-compose.yml         # Définition du service et labels Traefik pour la production
+├── docker-compose.yml         # Définition du service et labels Traefik pour la production (actif)
+├── docker-compose.caddy.yml   # Future configuration Docker pour un reverse proxy Caddy centralisé
+├── Caddyfile                  # Bloc de routage HTTPS à importer dans le Caddy central
 ├── flake.nix / flake.lock     # Environnement de développement reproductible (Nix)
 ├── package.json               # Dépendances et scripts Node.js
 └── DEPLOY.txt                 # Notes internes d'infrastructure
@@ -115,7 +117,7 @@ Le déploiement est entièrement automatisé via GitHub Actions lors de chaque m
 Pour des raisons évidentes de sécurité et de persistance, certains fichiers ne sont pas transférés par Git ni par l'image Docker et doivent exister manuellement sur l'hôte distant (`~/containers/ramla-matcha/`) :
 
 - `.env` : Contient les mots de passe et clés secrètes SMTP/Admin.
-- `docker-compose.yml` : Fichier déclarant le service, le réseau inverse Traefik et les montages de volumes.
+- `docker-compose.yml` : Fichier déclarant le service, le réseau inverse Traefik et les montages de volumes (remplaçable par `docker-compose.caddy.yml` + `Caddyfile` lors de la migration vers un Caddy central).
 - `config/shop.json` : Permet d'ajuster les prix, produits et frais de port à chaud sans refaire de build d'image Docker.
 - `data/` : Dossier contenant les bases JSON `orders.json` et `subscribers.json`.
 

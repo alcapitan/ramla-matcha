@@ -1,0 +1,19 @@
+# Future configuration pour le reverse proxy Caddy centralisé (multi-sites).
+# À substituer à docker-compose.yml le jour de la bascule hors de Traefik :
+# - Le conteneur Caddy central gère les ports 80 / 443 et importe le fichier Caddyfile de ce dépôt.
+# - Tous les sites partagent le réseau externe "gateway" (ou renommer en "caddy" si besoin).
+services:
+  ramla-matcha:
+    image: ghcr.io/alcapitan/ramla-matcha:latest
+    container_name: ramla-matcha
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./data:/data            # commandes + abonnées conservées entre les redémarrages
+      - ./config:/app/config:ro # modifier prix / frais de livraison sans reconstruire l'image
+    networks:
+      - gateway
+
+networks:
+  gateway:
+    external: true

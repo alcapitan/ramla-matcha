@@ -1,0 +1,19 @@
+# Ramla رملة Matcha — Bloc de configuration pour le conteneur Caddy central.
+# À importer depuis le Caddyfile global du serveur (ex. `import /etc/caddy/sites/*.caddy`).
+# Prérequis : ce conteneur et le Caddy central doivent partager le même réseau Docker (ex. `gateway`).
+ramla-matcha.com {
+	encode zstd gzip
+
+	reverse_proxy ramla-matcha:3000
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Frame-Options "SAMEORIGIN"
+		-Server
+	}
+}
+
+# Décommente ce bloc si un enregistrement DNS existe pour www.ramla-matcha.com :
+www.ramla-matcha.com {
+	redir https://ramla-matcha.com{uri} permanent
+}
