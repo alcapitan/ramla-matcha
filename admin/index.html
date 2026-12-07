@@ -1083,13 +1083,9 @@
 
                     <div class="card">
                         <div class="card-head">
-                            <h2 class="card-title">Boutique &amp; Réseaux sociaux</h2>
+                            <h2 class="card-title">Réseaux sociaux</h2>
                         </div>
                         <div class="form-grid" style="margin-bottom: 0">
-                            <div class="field">
-                                <label for="s-disc">Remise newsletter (%)</label>
-                                <input id="s-disc" type="number" min="1" max="100" required />
-                            </div>
                             <div class="field">
                                 <label for="s-ig">Instagram (sans @)</label>
                                 <input id="s-ig" type="text" />
@@ -1412,7 +1408,6 @@
                 $("s-ann-level").value = settings.announcement?.level || "danger";
                 $("s-ann-en").value = settings.announcement?.en || "";
                 $("s-ann-ar").value = settings.announcement?.ar || "";
-                $("s-disc").value = settings.discountPercent ?? 10;
                 $("s-ig").value = settings.instagram || "";
                 $("s-tt").value = settings.tiktok || "";
                 const l = settings.legal || {};
@@ -1647,7 +1642,6 @@
                 e.preventDefault();
                 $("settings-err").hidden = true;
                 const payload = {
-                    discountPercent: Number($("s-disc").value),
                     instagram: $("s-ig").value.trim(),
                     tiktok: $("s-tt").value.trim(),
                     announcement: {
