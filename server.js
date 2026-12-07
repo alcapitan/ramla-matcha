@@ -335,7 +335,7 @@ app.get("/api/shop", (req, res) => {
     discountPercent: settings.discountPercent,
     instagram: settings.instagram,
     tiktok: settings.tiktok,
-    announcement: settings.announcement,
+    announcements: settings.announcements,
     products: productsRepo.list(),
     wilayas,
     legal: settings.legal || {},

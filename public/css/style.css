@@ -250,6 +250,9 @@ html[lang="ar"] .link-arrow {
 }
 
 /* ---------- annonce + header ---------- */
+.announce-stack:empty {
+    display: none;
+}
 .announce {
     background: var(--matcha);
     color: var(--ivory);
@@ -260,10 +263,27 @@ html[lang="ar"] .link-arrow {
     text-align: center;
     padding: 9px 16px;
 }
+.announce + .announce {
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+.announce--danger {
+    background: var(--danger);
+    color: #fff;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    text-transform: none;
+}
+.announce--sand {
+    background: var(--sand);
+    color: var(--ink);
+}
 html[lang="ar"] .announce {
     font-family: var(--arabic);
     letter-spacing: 0;
     font-size: 0.85rem;
+}
+html[lang="ar"] .announce--danger {
+    font-size: 0.95rem;
 }
 
 .site-header {
@@ -1971,6 +1991,14 @@ body {
 .site-footer {
     background: var(--deep);
     color: var(--on-dark);
+}
+.announce.announce--danger {
+    background: var(--danger);
+    color: #fff;
+}
+.announce.announce--sand {
+    background: var(--sand);
+    color: var(--ink);
 }
 .site-footer .logo,
 .story-hero .caption,

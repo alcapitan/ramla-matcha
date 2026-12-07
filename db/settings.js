@@ -4,9 +4,33 @@
  */
 const { DEFAULT_SETTINGS } = require("./index");
 
+const VALID_LEVELS = new Set(["normal", "danger", "sand"]);
+
+function normalizeAnnouncements(list) {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set();
+  return list.slice(0, 10).map((item, idx) => {
+    let id = String(item?.id || `banner-${idx + 1}`)
+      .trim()
+      .replace(/[^a-zA-Z0-9_-]/g, "")
+      .slice(0, 40);
+    if (!id || seen.has(id)) id = `banner-${idx + 1}`;
+    seen.add(id);
+    const level = VALID_LEVELS.has(item?.level) ? item.level : "normal";
+    return {
+      id,
+      active: Boolean(item?.active),
+      level,
+      en: String(item?.en ?? "").trim().slice(0, 240),
+      ar: String(item?.ar ?? "").trim().slice(0, 240),
+    };
+  });
+}
+
 function createSettingsRepository(db) {
   const qGet = db.prepare("SELECT value FROM settings WHERE key = ?");
   const qAll = db.prepare("SELECT key, value FROM settings");
+  const qDel = db.prepare("DELETE FROM settings WHERE key = ?");
   const qSet = db.prepare(`
     INSERT INTO settings (key, value, updated_at)
     VALUES (?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
@@ -27,13 +51,35 @@ function createSettingsRepository(db) {
 
   function getAll() {
     const result = structuredClone(DEFAULT_SETTINGS);
+    const stored = new Set();
     for (const row of qAll.all()) {
       try {
         result[row.key] = JSON.parse(row.value);
+        stored.add(row.key);
       } catch {
         /* valeur corrompue ignorée */
       }
     }
+    // Migration douce depuis l'ancienne clé unique `announcement`
+    if (!stored.has("announcements") && stored.has("announcement") && result.announcement) {
+      const legacy = result.announcement;
+      const base = structuredClone(DEFAULT_SETTINGS.announcements);
+      if (legacy.en || legacy.ar) {
+        const migrated = {
+          id: "migrated-announcement",
+          active: Boolean(legacy.active),
+          level: VALID_LEVELS.has(legacy.level) ? legacy.level : "danger",
+          en: String(legacy.en || "").trim(),
+          ar: String(legacy.ar || "").trim(),
+        };
+        result.announcements = migrated.active ? [migrated, ...base] : [...base, migrated];
+      } else {
+        result.announcements = base;
+      }
+    } else {
+      result.announcements = normalizeAnnouncements(result.announcements);
+    }
+    delete result.announcement;
     return result;
   }
 
@@ -48,7 +94,7 @@ function createSettingsRepository(db) {
       "discountPercent",
       "instagram",
       "tiktok",
-      "announcement",
+      "announcements",
       "legal",
     ]);
     const current = getAll();
@@ -62,14 +108,10 @@ function createSettingsRepository(db) {
             throw new Error("invalid_discount_percent");
           }
           qSet.run(key, JSON.stringify(n));
-        } else if (key === "announcement") {
-          const next = {
-            active: Boolean(val?.active),
-            level: val?.level === "normal" ? "normal" : "danger",
-            en: String(val?.en ?? current.announcement?.en ?? "").trim(),
-            ar: String(val?.ar ?? current.announcement?.ar ?? "").trim(),
-          };
-          qSet.run(key, JSON.stringify(next));
+        } else if (key === "announcements") {
+          if (!Array.isArray(val)) throw new Error("invalid_announcements");
+          qSet.run(key, JSON.stringify(normalizeAnnouncements(val)));
+          qDel.run("announcement");
         } else if (key === "legal") {
           const next = { ...(current.legal || {}), ...(val || {}) };
           qSet.run(key, JSON.stringify(next));

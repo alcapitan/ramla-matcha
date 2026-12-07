@@ -2,9 +2,6 @@
    Pour modifier un texte : change la valeur dans les deux langues. */
 window.I18N = {
   en: {
-    announce: "Cash on delivery · 58 wilayas",
-    announce2:
-      "Please note: The website will be closed from December 21 through 27 !",
     "nav.shop": "Shop",
     "nav.story": "Our Story",
     "nav.accessories": "Accessories",
@@ -253,9 +250,6 @@ window.I18N = {
   },
 
   ar: {
-    announce: "الدفع عند الاستلام · 58 ولاية",
-    announce2:
-      "تنبيه: سيتم إغلاق الموقع الإلكتروني في الفترة من 21 إلى 27 ديسمبر!",
     "nav.shop": "المتجر",
     "nav.story": "قصتنا",
     "nav.accessories": "الإكسسوارات",

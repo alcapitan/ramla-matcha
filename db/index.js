@@ -76,12 +76,15 @@ const DEFAULT_SETTINGS = {
   discountPercent: 10,
   instagram: "ramla.matchadz",
   tiktok: "ramla.matchadz",
-  announcement: {
-    active: false,
-    level: "danger",
-    en: "Please note: The website will be closed from December 21 through 27 !",
-    ar: "تنبيه: سيتم إغلاق الموقع الإلكتروني في الفترة من 21 إلى 27 ديسمبر!",
-  },
+  announcements: [
+    {
+      id: "default-cod",
+      active: true,
+      level: "normal",
+      en: "Cash on delivery · 58 wilayas",
+      ar: "الدفع عند الاستلام · 58 ولاية",
+    },
+  ],
   legal: {
     brand: "Ramla رملة Matcha",
     ownerName: "Isra MARREF",
@@ -235,7 +238,9 @@ function seedSettings(db, shopConfig = {}) {
       Number(shopConfig.discountPercent) || DEFAULT_SETTINGS.discountPercent,
     instagram: shopConfig.instagram || DEFAULT_SETTINGS.instagram,
     tiktok: shopConfig.tiktok || DEFAULT_SETTINGS.tiktok,
-    announcement: shopConfig.announcement || DEFAULT_SETTINGS.announcement,
+    announcements: Array.isArray(shopConfig.announcements)
+      ? shopConfig.announcements
+      : DEFAULT_SETTINGS.announcements,
     legal: { ...DEFAULT_SETTINGS.legal, ...(shopConfig.legal || {}) },
   };
 

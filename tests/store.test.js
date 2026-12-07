@@ -36,19 +36,42 @@ describe("SQLite delivery, settings, promos, orders & sessions", () => {
     db.close();
   });
 
-  it("manages settings including announcement banner", () => {
+  it("manages settings including multiple announcement banners and legacy migration", () => {
     const db = openDatabase(":memory:");
     seedSettings(db, { instagram: "ramla.test" });
     const repo = createSettingsRepository(db);
 
     assert.equal(repo.get("instagram"), "ramla.test");
+    assert.equal(repo.getAll().announcements.length, 1);
+    assert.equal(repo.getAll().announcements[0].active, true);
+
     const next = repo.setMany({
       discountPercent: 15,
-      announcement: { active: true, level: "normal", en: "Free gift!", ar: "هدية!" },
+      announcements: [
+        { id: "b1", active: true, level: "danger", en: "Closed soon", ar: "إغلاق قريب" },
+        { id: "b2", active: true, level: "sand", en: "Free gift!", ar: "هدية!" },
+      ],
     });
     assert.equal(next.discountPercent, 15);
-    assert.equal(next.announcement.active, true);
-    assert.equal(next.announcement.en, "Free gift!");
+    assert.equal(next.announcements.length, 2);
+    assert.equal(next.announcements[0].level, "danger");
+    assert.equal(next.announcements[1].en, "Free gift!");
+    assert.equal(next.announcements[1].level, "sand");
+
+    // Legacy singular `announcement` migration when `announcements` key is absent
+    const dbLegacy = openDatabase(":memory:");
+    dbLegacy
+      .prepare("INSERT INTO settings (key, value) VALUES (?, ?)")
+      .run(
+        "announcement",
+        JSON.stringify({ active: true, level: "danger", en: "Holiday", ar: "عطلة" }),
+      );
+    const legacyRepo = createSettingsRepository(dbLegacy);
+    const migrated = legacyRepo.getAll().announcements;
+    assert.equal(migrated.length, 2);
+    assert.equal(migrated[0].en, "Holiday");
+    assert.equal(migrated[1].id, "default-cod");
+    dbLegacy.close();
     db.close();
   });
 

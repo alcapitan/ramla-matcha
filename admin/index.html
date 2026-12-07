@@ -669,6 +669,60 @@
                 width: 17px;
                 height: 17px;
             }
+            .banners-list {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
+            .banner-item {
+                border: 1px solid var(--line);
+                border-radius: var(--radius-sm);
+                padding: 14px 16px;
+                background: var(--cream);
+            }
+            .banner-item.is-off {
+                opacity: 0.65;
+            }
+            .banner-item-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                flex-wrap: wrap;
+                margin-bottom: 12px;
+            }
+            .banner-item-meta {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+            .banner-item-meta select {
+                width: auto;
+                padding: 6px 12px;
+                font-size: 0.85rem;
+            }
+            .banner-dot {
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+                flex: none;
+                border: 1px solid rgba(0, 0, 0, 0.12);
+            }
+            .banner-dot--normal {
+                background: var(--matcha);
+            }
+            .banner-dot--danger {
+                background: var(--danger);
+            }
+            .banner-dot--sand {
+                background: var(--sand);
+            }
+            .banner-controls {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
 
             /* ---------- Tableaux ---------- */
             .table-wrap {
@@ -1055,30 +1109,15 @@
                 <form id="settings-form">
                     <div class="card">
                         <div class="card-head">
-                            <h2 class="card-title">Bannière d'annonce</h2>
-                        </div>
-                        <div class="switch-row" style="margin-top: 0">
-                            <label class="switch"><input type="checkbox" id="s-ann-active" /> Afficher la bannière en haut de la boutique</label>
-                        </div>
-                        <div class="form-grid-2">
-                            <div class="field">
-                                <label for="s-ann-level">Apparence</label>
-                                <select id="s-ann-level">
-                                    <option value="danger">Alerte (terracotta / fermeture)</option>
-                                    <option value="normal">Standard (vert matcha)</option>
-                                </select>
+                            <div>
+                                <h2 class="card-title">Bannières d'annonce</h2>
+                                <p class="muted" style="font-size: 0.85rem; margin-top: 2px">
+                                    Ajoutez, réordonnez ou désactivez les bannières affichées en haut de la boutique.
+                                </p>
                             </div>
+                            <button type="button" class="btn sm" id="btn-add-banner">+ Ajouter une bannière</button>
                         </div>
-                        <div class="form-grid-2" style="margin-bottom: 0">
-                            <div class="field">
-                                <label for="s-ann-en">Message (Anglais)</label>
-                                <input id="s-ann-en" type="text" />
-                            </div>
-                            <div class="field">
-                                <label for="s-ann-ar">Message (Arabe)</label>
-                                <input id="s-ann-ar" type="text" dir="rtl" style="font-family: var(--arabic)" />
-                            </div>
-                        </div>
+                        <div id="banners-list" class="banners-list"></div>
                     </div>
 
                     <div class="card">
@@ -1402,12 +1441,71 @@
                     : '<tr><td colspan="5" class="muted">Aucune abonnée.</td></tr>';
             }
 
+            let draftBanners = [];
+
+            function syncBannersFromDom() {
+                const cards = document.querySelectorAll("#banners-list .banner-item");
+                if (!cards.length && draftBanners.length) return;
+                draftBanners = Array.from(cards).map((el, idx) => ({
+                    id: el.dataset.bannerId || `banner-${idx + 1}`,
+                    active: el.querySelector(".b-active").checked,
+                    level: el.querySelector(".b-level").value,
+                    en: el.querySelector(".b-en").value.trim(),
+                    ar: el.querySelector(".b-ar").value.trim(),
+                }));
+            }
+
+            function renderBanners() {
+                const list = $("banners-list");
+                if (!draftBanners.length) {
+                    list.innerHTML =
+                        '<p class="muted" style="font-size: 0.9rem; padding: 12px 0">Aucune bannière configurée. Cliquez sur « + Ajouter une bannière » pour en créer une.</p>';
+                    return;
+                }
+                list.innerHTML = draftBanners
+                    .map(
+                        (b, idx) => `
+                <div class="banner-item ${b.active ? "" : "is-off"}" data-banner-id="${esc(b.id)}" data-idx="${idx}">
+                    <div class="banner-item-head">
+                        <div class="banner-item-meta">
+                            <span class="banner-dot banner-dot--${esc(b.level || "normal")}"></span>
+                            <label class="switch">
+                                <input type="checkbox" class="b-active" ${b.active ? "checked" : ""} />
+                                Afficher
+                            </label>
+                            <select class="b-level" aria-label="Apparence de la bannière">
+                                <option value="normal" ${b.level === "normal" ? "selected" : ""}>Standard (vert matcha)</option>
+                                <option value="danger" ${b.level === "danger" ? "selected" : ""}>Alerte (terracotta)</option>
+                                <option value="sand" ${b.level === "sand" ? "selected" : ""}>Sable (doux)</option>
+                            </select>
+                        </div>
+                        <div class="banner-controls">
+                            <button type="button" class="btn sm" data-banner-up="${idx}" ${idx === 0 ? "disabled" : ""} title="Monter">↑</button>
+                            <button type="button" class="btn sm" data-banner-down="${idx}" ${idx === draftBanners.length - 1 ? "disabled" : ""} title="Descendre">↓</button>
+                            <button type="button" class="btn sm danger" data-banner-del="${idx}">Supprimer</button>
+                        </div>
+                    </div>
+                    <div class="form-grid-2" style="margin-bottom: 0">
+                        <div class="field">
+                            <label>Message (Anglais)</label>
+                            <input type="text" class="b-en" value="${esc(b.en || "")}" placeholder="Ex: Cash on delivery · 58 wilayas" />
+                        </div>
+                        <div class="field">
+                            <label>Message (Arabe)</label>
+                            <input type="text" class="b-ar" dir="rtl" style="font-family: var(--arabic)" value="${esc(b.ar || "")}" placeholder="مثال: الدفع عند الاستلام · 58 ولاية" />
+                        </div>
+                    </div>
+                </div>`,
+                    )
+                    .join("");
+            }
+
             function renderSettings() {
                 if (!settings) return;
-                $("s-ann-active").checked = Boolean(settings.announcement?.active);
-                $("s-ann-level").value = settings.announcement?.level || "danger";
-                $("s-ann-en").value = settings.announcement?.en || "";
-                $("s-ann-ar").value = settings.announcement?.ar || "";
+                draftBanners = Array.isArray(settings.announcements)
+                    ? settings.announcements.map((b) => ({ ...b }))
+                    : [];
+                renderBanners();
                 $("s-ig").value = settings.instagram || "";
                 $("s-tt").value = settings.tiktok || "";
                 const l = settings.legal || {};
@@ -1638,18 +1736,73 @@
                 await loadPromos();
             });
 
+            $("btn-add-banner").addEventListener("click", () => {
+                syncBannersFromDom();
+                if (draftBanners.length >= 10) {
+                    toast("Maximum 10 bannières atteint");
+                    return;
+                }
+                draftBanners.push({
+                    id: `b-${Date.now().toString(36)}`,
+                    active: true,
+                    level: "normal",
+                    en: "",
+                    ar: "",
+                });
+                renderBanners();
+                const inputs = document.querySelectorAll("#banners-list .b-en");
+                if (inputs.length) inputs[inputs.length - 1].focus();
+            });
+
+            $("banners-list").addEventListener("change", (e) => {
+                const item = e.target.closest(".banner-item");
+                if (!item) return;
+                if (e.target.classList.contains("b-active")) {
+                    item.classList.toggle("is-off", !e.target.checked);
+                } else if (e.target.classList.contains("b-level")) {
+                    const dot = item.querySelector(".banner-dot");
+                    if (dot) dot.className = `banner-dot banner-dot--${e.target.value}`;
+                }
+            });
+
+            $("banners-list").addEventListener("click", (e) => {
+                const up = e.target.closest("[data-banner-up]");
+                if (up) {
+                    syncBannersFromDom();
+                    const i = Number(up.dataset.bannerUp);
+                    if (i > 0) {
+                        [draftBanners[i - 1], draftBanners[i]] = [draftBanners[i], draftBanners[i - 1]];
+                        renderBanners();
+                    }
+                    return;
+                }
+                const down = e.target.closest("[data-banner-down]");
+                if (down) {
+                    syncBannersFromDom();
+                    const i = Number(down.dataset.bannerDown);
+                    if (i < draftBanners.length - 1) {
+                        [draftBanners[i], draftBanners[i + 1]] = [draftBanners[i + 1], draftBanners[i]];
+                        renderBanners();
+                    }
+                    return;
+                }
+                const del = e.target.closest("[data-banner-del]");
+                if (del) {
+                    syncBannersFromDom();
+                    const i = Number(del.dataset.bannerDel);
+                    draftBanners.splice(i, 1);
+                    renderBanners();
+                }
+            });
+
             $("settings-form").addEventListener("submit", async (e) => {
                 e.preventDefault();
                 $("settings-err").hidden = true;
+                syncBannersFromDom();
                 const payload = {
                     instagram: $("s-ig").value.trim(),
                     tiktok: $("s-tt").value.trim(),
-                    announcement: {
-                        active: $("s-ann-active").checked,
-                        level: $("s-ann-level").value,
-                        en: $("s-ann-en").value.trim(),
-                        ar: $("s-ann-ar").value.trim(),
-                    },
+                    announcements: draftBanners,
                     legal: {
                         ownerName: $("l-owner").value.trim(),
                         email: $("l-email").value.trim(),

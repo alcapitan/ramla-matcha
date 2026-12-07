@@ -267,8 +267,7 @@
     const header = document.getElementById("site-header");
     if (header) {
       header.outerHTML = `
-      <div class="announce" id="dynamic-announce" hidden></div>
-      <div class="announce" data-i18n="announce"></div>
+      <div class="announce-stack" id="announce-stack"></div>
       <header class="site-header">
         <div class="wrap header-inner">
           <button class="menu-btn" aria-expanded="false" data-i18n-aria="nav.menu">${ICON.menu}</button>
@@ -512,35 +511,42 @@
     applyTheme(choice);
   });
 
-  /* ---------------- bannière dynamique (SQLite settings) ---------------- */
-  R.refreshAnnouncement = async function () {
-    const el = document.getElementById("dynamic-announce");
-    if (!el) return;
+  /* ---------------- bannières dynamiques (SQLite settings) ---------------- */
+  R.refreshAnnouncements = async function () {
+    const stack = document.getElementById("announce-stack");
+    if (!stack) return;
     try {
       const s = await R.shop();
-      const a = s.announcement;
-      const text = a && a.active ? a[lang] || a.en || "" : "";
-      if (!text) {
-        el.hidden = true;
-        return;
-      }
-      el.textContent = text;
-      el.style.backgroundColor = a.level === "danger" ? "var(--danger)" : "";
-      el.style.fontSize = a.level === "danger" ? "1rem" : "";
-      el.hidden = false;
+      const list = Array.isArray(s.announcements) ? s.announcements : [];
+      const active = list
+        .filter((a) => a && a.active)
+        .map((a) => ({
+          level: ["danger", "sand", "normal"].includes(a.level)
+            ? a.level
+            : "normal",
+          text: (a[lang] || a.en || a.ar || "").trim(),
+        }))
+        .filter((a) => a.text);
+      stack.innerHTML = active
+        .map(
+          (a) =>
+            `<div class="announce announce--${a.level}">${R.esc(a.text)}</div>`,
+        )
+        .join("");
     } catch {
       /* ignore */
     }
   };
+  R.refreshAnnouncement = R.refreshAnnouncements;
 
   /* ---------------- démarrage ---------------- */
   renderChrome();
   R.applyLang();
-  R.refreshAnnouncement();
+  R.refreshAnnouncements();
   R.cart.renderCount();
   document.addEventListener("langchange", () => {
     R.refreshProductNames();
-    R.refreshAnnouncement();
+    R.refreshAnnouncements();
   });
   window.addEventListener("storage", (e) => {
     if (e.key === "ramla_cart") R.cart.renderCount();
