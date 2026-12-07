@@ -1,9 +1,11 @@
 User-agent: *
+Allow: /
 Disallow: /admin
 Disallow: /api/
 Disallow: /cart
 Disallow: /checkout
 Disallow: /thanks
 Disallow: /unsubscribe
+Disallow: /healthz
 
 Sitemap: https://ramla-matcha.com/sitemap.xml

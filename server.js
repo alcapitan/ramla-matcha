@@ -706,7 +706,52 @@ app.get("/api/admin/subscribers.csv", adminAuth, (req, res) => {
     .send("email,code,langue,date,utilise,desinscrite_le\n" + rows.join("\n"));
 });
 
-/* ---------- fichiers statiques ---------- */
+/* ---------- fichiers statiques & SEO ---------- */
+app.get("/sitemap.xml", (req, res) => {
+  const settings = settingsRepo.getAll();
+  const baseUrl = SITE_URL.replace(/\/+$/, "");
+  const legalUpdated =
+    settings.legal?.lastUpdated && /^\d{4}-\d{2}-\d{2}$/.test(settings.legal.lastUpdated)
+      ? settings.legal.lastUpdated
+      : new Date().toISOString().slice(0, 10);
+  const products = productsRepo.list();
+  const urls = [
+    { loc: `${baseUrl}/`, lastmod: legalUpdated },
+    ...products.map((p) => ({
+      loc: `${baseUrl}/product/${encodeURIComponent(p.id)}`,
+      lastmod: (p.updatedAt || p.createdAt || "").slice(0, 10) || legalUpdated,
+    })),
+    { loc: `${baseUrl}/accessories`, lastmod: legalUpdated },
+    { loc: `${baseUrl}/story`, lastmod: legalUpdated },
+    { loc: `${baseUrl}/legal`, lastmod: legalUpdated },
+    { loc: `${baseUrl}/terms`, lastmod: legalUpdated },
+  ];
+  const xml =
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    urls
+      .map(
+        (u) =>
+          `  <url>\n    <loc>${esc(u.loc)}</loc>\n    <lastmod>${esc(u.lastmod)}</lastmod>\n  </url>`,
+      )
+      .join("\n") +
+    `\n</urlset>\n`;
+  res.set("Cache-Control", "public, max-age=3600");
+  res.type("application/xml; charset=utf-8").send(xml);
+});
+app.get(["/shop", "/shop/"], (req, res) => {
+  const queryId = String(req.query.id || "").trim();
+  if (queryId) {
+    return res.redirect(301, `/product/${encodeURIComponent(queryId)}`);
+  }
+  const products = productsRepo.list();
+  const flagship =
+    products.find((p) => p.category === "matcha") || products[0];
+  if (!flagship) {
+    return res.sendFile(path.join(__dirname, "public", "shop.html"));
+  }
+  return res.redirect(302, `/product/${encodeURIComponent(flagship.id)}`);
+});
 app.get("/product/:id", (req, res) =>
   res.sendFile(path.join(__dirname, "public", "shop.html")),
 );
