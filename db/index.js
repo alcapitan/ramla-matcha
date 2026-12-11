@@ -46,9 +46,9 @@ const DEFAULT_PRODUCTS = [
   {
     id: "matcha-30g",
     price: 3900,
-    image: "/img/tin-dark.webp",
+    image: "/img/tin.jpg",
     gallery: [
-      "/img/tin-dark.webp",
+      "/img/tin.jpg",
       "/img/hands-tins.webp",
       "/img/tins-stone.jpg",
       "/img/matcha-iced.webp",

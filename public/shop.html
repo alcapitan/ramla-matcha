@@ -12,7 +12,7 @@
             content="Ceremonial grade matcha in a stainless steel tin. 3 900 DA, cash on delivery in 58 wilayas."
         />
         <meta name="theme-color" content="#EFE9DD" />
-        <meta property="og:image" content="/img/tin-white.webp" />
+        <meta property="og:image" content="/img/tin.jpg" />
         <link rel="icon" href="/img/logo.png" type="image/png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -208,7 +208,8 @@
             (async function () {
                 const R = window.Ramla;
                 const shop = await R.shop();
-                const pathMatch = location.pathname.match(/^\/product\/([^/]+)/);
+                const pathMatch =
+                    location.pathname.match(/^\/product\/([^/]+)/);
                 const requestedId = pathMatch
                     ? decodeURIComponent(pathMatch[1])
                     : new URLSearchParams(location.search).get("id");
@@ -216,21 +217,28 @@
                     ? shop.products.find((x) => x.id === requestedId)
                     : await R.flagship();
                 if (!p) {
-                    document.querySelectorAll("[data-matcha-only]").forEach((el) => (el.hidden = true));
+                    document
+                        .querySelectorAll("[data-matcha-only]")
+                        .forEach((el) => (el.hidden = true));
                     document.querySelector(".pdp").innerHTML =
                         `<div class="empty" style="grid-column:1/-1"><p class="muted">${R.t("shop.unavailable")}</p><a class="btn" href="/shop">${R.t("nav.shop")}</a></div>`;
                     return;
                 }
 
                 const isMatcha = p.category === "matcha";
-                document.querySelectorAll("[data-matcha-only]").forEach((el) => {
-                    el.hidden = !isMatcha;
-                });
+                document
+                    .querySelectorAll("[data-matcha-only]")
+                    .forEach((el) => {
+                        el.hidden = !isMatcha;
+                    });
 
                 const g = document.getElementById("gallery");
                 const thumbs = document.getElementById("thumbs");
                 const dots = g.querySelector(".gallery-dots");
-                const gallery = p.gallery && p.gallery.length ? p.gallery : [p.image].filter(Boolean);
+                const gallery =
+                    p.gallery && p.gallery.length
+                        ? p.gallery
+                        : [p.image].filter(Boolean);
                 gallery.forEach((src, i) => {
                     const img = document.createElement("img");
                     img.src = src;
@@ -251,7 +259,9 @@
                                 `<button aria-label="${i + 1}"><img src="${src}" alt="" loading="lazy"></button>`,
                         )
                         .join("");
-                    dots.innerHTML = gallery.map(() => "<span></span>").join("");
+                    dots.innerHTML = gallery
+                        .map(() => "<span></span>")
+                        .join("");
                 }
                 const imgs = [...g.querySelectorAll("img")];
                 let idx = 0;
@@ -314,7 +324,10 @@
                     qty.value = String(
                         Math.max(
                             1,
-                            Math.min(Math.max(1, maxQty), parseInt(qty.value, 10) || 1),
+                            Math.min(
+                                Math.max(1, maxQty),
+                                parseInt(qty.value, 10) || 1,
+                            ),
                         ),
                     );
                     syncStepButtons();
@@ -333,17 +346,22 @@
                 function renderProductInfo() {
                     const name = R.pname(p);
                     document.title = `${name} — Ramla رملة Matcha`;
-                    document.getElementById("pdp-eyebrow").textContent = p.weightGrams
-                        ? `Ramla رملة · ${p.weightGrams} g`
-                        : `Ramla رملة · ${R.t("cat." + p.category)}`;
+                    document.getElementById("pdp-eyebrow").textContent =
+                        p.weightGrams
+                            ? `Ramla رملة · ${p.weightGrams} g`
+                            : `Ramla رملة · ${R.t("cat." + p.category)}`;
                     document.getElementById("pdp-name").textContent = name;
-                    document.getElementById("pdp-price").innerHTML = R.priceHtml(p);
-                    document.getElementById("pdp-intro").textContent = R.plongdesc(p);
+                    document.getElementById("pdp-price").innerHTML =
+                        R.priceHtml(p);
+                    document.getElementById("pdp-intro").textContent =
+                        R.plongdesc(p);
 
                     const badgesEl = document.getElementById("pdp-badges");
                     const badges = [];
-                    if (isMatcha) badges.push(`<span>${R.t("shop.badge1")}</span>`);
-                    else if (p.badge) badges.push(`<span>${R.t("tag." + p.badge)}</span>`);
+                    if (isMatcha)
+                        badges.push(`<span>${R.t("shop.badge1")}</span>`);
+                    else if (p.badge)
+                        badges.push(`<span>${R.t("tag." + p.badge)}</span>`);
                     badgesEl.innerHTML = badges.join("");
                     badgesEl.hidden = !badges.length;
 
@@ -351,7 +369,9 @@
                     if (isMatcha) {
                         detailsEl.innerHTML = R.t("shop.d1.c");
                     } else {
-                        const extra = p.weightGrams ? `<li>${p.weightGrams} g</li>` : "";
+                        const extra = p.weightGrams
+                            ? `<li>${p.weightGrams} g</li>`
+                            : "";
                         detailsEl.innerHTML = `<ul><li>${R.esc(name)}</li>${extra}<li>${R.esc(R.pdesc(p))}</li></ul>`;
                     }
 

@@ -23,7 +23,7 @@ describe("SQLite products repository", () => {
     assert.equal(matcha.badge, "bestseller");
     assert.equal(matcha.weightGrams, 30);
     assert.equal(matcha.gallery.length, 6);
-    assert.equal(matcha.image, "/img/tin-dark.webp");
+    assert.equal(matcha.image, "/img/tin.jpg");
     assert.ok(matcha.shortDescription.en.length > 10);
     assert.ok(matcha.shortDescription.ar.length > 10);
     db.close();
@@ -60,7 +60,7 @@ describe("SQLite products repository", () => {
       featured: true,
       badge: "new",
       sortOrder: -1,
-      gallery: ["/img/tin-dark.webp", "/img/whisk.jpg"],
+      gallery: ["/img/tin.jpg", "/img/whisk.jpg"],
       name: { en: "Starter Kit", ar: "طقم البداية", fr: "Kit Découverte" },
       shortDescription: { en: "Matcha + Chasen", ar: "ماتشا + مخفقة" },
     });
@@ -69,7 +69,7 @@ describe("SQLite products repository", () => {
     assert.equal(created.compareAtPrice, 5700);
     assert.equal(created.inStock, true);
     assert.equal(created.name.fr, "Kit Découverte");
-    assert.deepEqual(created.gallery, ["/img/tin-dark.webp", "/img/whisk.jpg"]);
+    assert.deepEqual(created.gallery, ["/img/tin.jpg", "/img/whisk.jpg"]);
 
     assert.equal(repo.decrementStock("starter-kit", 3), true);
     assert.equal(repo.getById("starter-kit").stock, 2);
