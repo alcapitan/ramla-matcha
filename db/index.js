@@ -26,6 +26,21 @@ const LEGACY_METADATA = {
       ar: "ماتشا بلون أخضر زاهٍ، ناعمة بطبيعتها مع حلاوة خفيفة ودون مرارة. اخفقيها مع الماء الساخن أو حضّريها لاتيه مثلّج. تكفي العلبة لحوالي 10 أكواب.",
     },
   },
+  "matcha-duo": {
+    category: "matcha",
+    featured: true,
+    badge: "new",
+    weightGrams: 60,
+    compareAtPrice: 8800,
+    shortDescription: {
+      en: "Twice the matcha, for those who can't go a day without it 💚",
+      ar: "ضعف الماتشا، لمن لا يستطيع أن يمرّ يومه بدونها 💚",
+    },
+    description: {
+      en: "Two tins of Ramla ceremonial grade matcha, lab-tested in Europe, in our stainless steel tins that protect it from light and air. Perfect if you drink matcha every day, or to share one with someone you love.",
+      ar: "علبتان من ماتشا رملة لعشاق الماتشا، مختبرة في مخابر أوروبية، في علبنا من الفولاذ المقاوم للصدأ التي تحميها من الضوء والهواء. مثالية إذا كنتِ تشربين الماتشا كل يوم، أو لتهدي واحدة لشخص تحبّينه.",
+    },
+  },
   whisk: {
     category: "accessory",
     featured: true,
@@ -58,6 +73,23 @@ const DEFAULT_PRODUCTS = [
     name: {
       en: "Ceremonial Matcha — 30g",
       ar: "ماتشا سيريمونيال — 30 غ",
+    },
+  },
+  {
+    id: "matcha-duo",
+    price: 7400,
+    compareAtPrice: 8800,
+    image: "/img/matcha-duo.jpg",
+    gallery: [
+      "/img/matcha-duo.jpg",
+      "/img/tins-stone.jpg",
+      "/img/matcha-iced.webp",
+      "/img/matcha-hot.webp",
+      "/img/powder.webp",
+    ],
+    name: {
+      en: "Matcha Duo · 2 × 30g",
+      ar: "ماتشا ديو · 2 × 30 غ",
     },
   },
   {
@@ -124,7 +156,6 @@ function seedProductsFromLegacy(db, legacyProducts) {
       ? legacyProducts
       : DEFAULT_PRODUCTS;
   const { count } = db.prepare("SELECT COUNT(*) AS count FROM products").get();
-  if (count > 0 || !source.length) return 0;
 
   const insertProduct = db.prepare(`
     INSERT INTO products (
@@ -140,56 +171,93 @@ function seedProductsFromLegacy(db, legacyProducts) {
     VALUES (?, ?, ?, ?)
   `);
 
-  db.exec("BEGIN");
-  try {
-    source.forEach((p, index) => {
-      const meta = LEGACY_METADATA[p.id] || {};
-      const category =
-        meta.category || (p.id.startsWith("matcha") ? "matcha" : "accessory");
-      insertProduct.run(
+  function insertEntry(p, sortOrder) {
+    const meta = LEGACY_METADATA[p.id] || {};
+    const category =
+      meta.category || (p.id.startsWith("matcha") ? "matcha" : "accessory");
+    insertProduct.run(
+      p.id,
+      category,
+      Number(p.price) || 0,
+      meta.compareAtPrice ?? p.compareAtPrice ?? null,
+      null,
+      1,
+      meta.featured ? 1 : 0,
+      meta.badge || null,
+      meta.weightGrams ?? null,
+      sortOrder,
+    );
+
+    const names = p.name || {};
+    const langs = new Set([
+      ...Object.keys(names),
+      ...Object.keys(meta.shortDescription || {}),
+    ]);
+    for (const lang of langs) {
+      insertTranslation.run(
         p.id,
-        category,
-        Number(p.price) || 0,
-        null,
-        null,
-        1,
-        meta.featured ? 1 : 0,
-        meta.badge || null,
-        meta.weightGrams ?? null,
-        index,
+        lang,
+        names[lang] || names.en || p.id,
+        meta.shortDescription?.[lang] || "",
+        meta.description?.[lang] || meta.shortDescription?.[lang] || "",
       );
+    }
 
-      const names = p.name || {};
-      const langs = new Set([
-        ...Object.keys(names),
-        ...Object.keys(meta.shortDescription || {}),
-      ]);
-      for (const lang of langs) {
-        insertTranslation.run(
-          p.id,
-          lang,
-          names[lang] || names.en || p.id,
-          meta.shortDescription?.[lang] || "",
-          meta.description?.[lang] || meta.shortDescription?.[lang] || "",
-        );
-      }
-
-      const gallery =
-        Array.isArray(p.gallery) && p.gallery.length
-          ? p.gallery
-          : p.image
-            ? [p.image]
-            : [];
-      gallery.forEach((url, pos) => {
-        insertImage.run(p.id, url, names.en || p.id, pos);
-      });
+    const gallery =
+      Array.isArray(p.gallery) && p.gallery.length
+        ? p.gallery
+        : p.image
+          ? [p.image]
+          : [];
+    gallery.forEach((url, pos) => {
+      insertImage.run(p.id, url, names.en || p.id, pos);
     });
-    db.exec("COMMIT");
-    return source.length;
-  } catch (err) {
-    db.exec("ROLLBACK");
-    throw err;
   }
+
+  const markDuoMigrated = db.prepare(
+    "INSERT OR IGNORE INTO settings (key, value) VALUES ('migration.matcha_duo_v1', '1')",
+  );
+
+  if (count === 0 && source.length) {
+    db.exec("BEGIN");
+    try {
+      source.forEach((p, index) => insertEntry(p, index));
+      markDuoMigrated.run();
+      db.exec("COMMIT");
+      return source.length;
+    } catch (err) {
+      db.exec("ROLLBACK");
+      throw err;
+    }
+  }
+
+  // Migration idempotente pour les bases existantes : ajoute matcha-duo une seule fois.
+  const migrated = db
+    .prepare("SELECT 1 FROM settings WHERE key = 'migration.matcha_duo_v1'")
+    .get();
+  if (!migrated) {
+    const duoExists = db
+      .prepare("SELECT 1 FROM products WHERE id = 'matcha-duo'")
+      .get();
+    const duoDef = DEFAULT_PRODUCTS.find((p) => p.id === "matcha-duo");
+    db.exec("BEGIN");
+    try {
+      if (!duoExists && duoDef) {
+        db.prepare(
+          "UPDATE products SET sort_order = 2 WHERE id = 'whisk' AND sort_order <= 1",
+        ).run();
+        insertEntry(duoDef, 1);
+      }
+      markDuoMigrated.run();
+      db.exec("COMMIT");
+      return !duoExists && duoDef ? 1 : 0;
+    } catch (err) {
+      db.exec("ROLLBACK");
+      throw err;
+    }
+  }
+
+  return 0;
 }
 
 function seedDeliveryRates(db, wilayas = [], deliveryConfig = {}, carrier = "RedEx") {

@@ -50,7 +50,7 @@ window.I18N = {
     "storyteaser.cta": "Read our story",
 
     "acc.eyebrow": "Complete the ritual",
-    "acc.title": "Our accessories",
+    "acc.title": "Also in the shop",
     "acc.lead": "Everything you need to whisk, carry and wear your matcha.",
     "acc.cta": "See all accessories",
 
@@ -86,6 +86,8 @@ window.I18N = {
     "shop.d1.t": "Details",
     "shop.d1.c":
       "<ul><li>Ceremonial grade matcha — 30 g</li><li>Reusable stainless steel tin</li></ul>",
+    "shop.d1.duo.c":
+      "<ul><li>2 × 30g ceremonial grade matcha</li><li>About 60 cups in total</li><li>Delivered in all 58 wilayas · cash on delivery</li></ul>",
     "shop.d2.t": "How to prepare",
     "shop.d2.c":
       "<ol><li>Sift 3 g of matcha into a bowl.</li><li>Add 60–70 ml of hot water (70–80°C) and whisk until smooth and frothy.</li><li>Add milk and ice and enjoy!</li></ol>",
@@ -298,7 +300,7 @@ window.I18N = {
     "storyteaser.cta": "اقرئي قصتنا",
 
     "acc.eyebrow": "أكملي الطقس",
-    "acc.title": "إكسسواراتنا",
+    "acc.title": "المزيد في المتجر",
     "acc.lead": "كل ما تحتاجينه لتحضير الماتشا وحملها وارتدائها.",
     "acc.cta": "كل الإكسسوارات",
 
@@ -334,6 +336,8 @@ window.I18N = {
     "shop.d1.t": "التفاصيل",
     "shop.d1.c":
       "<ul><li>ماتشا سيريمونيال — 30 غ</li><li>علبة فولاذية قابلة لإعادة الاستعمال</li></ul>",
+    "shop.d1.duo.c":
+      "<ul><li>2 × 30 جرام ماتشا رملة</li><li>حوالي 60 كوبًا في المجموع</li><li>التوصيل إلى 58 ولاية · الدفع عند الاستلام</li></ul>",
     "shop.d2.t": "طريقة التحضير",
     "shop.d2.c":
       "<ol><li>انخلي 3 غ من الماتشا في وعاء.</li><li>أضيفي 60–70 مل من الماء الساخن (70–80 درجة) واخفقي حتى تصبح ناعمة برغوة.</li><li>أضيفي الحليب والثلج واستمتعي!</li></ol>",

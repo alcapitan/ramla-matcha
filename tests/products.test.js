@@ -15,7 +15,15 @@ describe("SQLite products repository", () => {
 
     const repo = createProductRepository(db);
     const list = repo.list();
-    assert.equal(list.length, 2);
+    assert.equal(list.length, 3);
+
+    const duo = repo.getById("matcha-duo");
+    assert.equal(duo.category, "matcha");
+    assert.equal(duo.price, 7400);
+    assert.equal(duo.compareAtPrice, 8800);
+    assert.equal(duo.badge, "new");
+    assert.equal(duo.weightGrams, 60);
+    assert.equal(duo.image, "/img/matcha-duo.jpg");
 
     const matcha = repo.getById("matcha-30g");
     assert.equal(matcha.category, "matcha");
@@ -35,12 +43,12 @@ describe("SQLite products repository", () => {
     const repo = createProductRepository(db);
 
     assert.equal(repo.setActive("whisk", false), true);
-    assert.equal(repo.list().length, 1);
+    assert.equal(repo.list().length, 2);
     assert.equal(repo.getById("whisk"), null);
 
     const hidden = repo.getById("whisk", { includeInactive: true });
     assert.equal(hidden.active, false);
-    assert.equal(repo.list({ includeInactive: true }).length, 2);
+    assert.equal(repo.list({ includeInactive: true }).length, 3);
 
     assert.equal(repo.setActive("whisk", true), true);
     assert.equal(repo.getById("whisk").active, true);

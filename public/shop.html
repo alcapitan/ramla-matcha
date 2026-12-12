@@ -367,7 +367,10 @@
 
                     const detailsEl = document.getElementById("pdp-details");
                     if (isMatcha) {
-                        detailsEl.innerHTML = R.t("shop.d1.c");
+                        detailsEl.innerHTML =
+                            p.id === "matcha-duo"
+                                ? R.t("shop.d1.duo.c")
+                                : R.t("shop.d1.c");
                     } else {
                         const extra = p.weightGrams
                             ? `<li>${p.weightGrams} g</li>`
