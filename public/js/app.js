@@ -434,7 +434,7 @@
         btn.textContent = R.t("pop.cta");
       }
     });
-    setTimeout(() => m.classList.add("open"), 1200);
+    setTimeout(() => m.classList.add("open"), 6000);
   }
 
   /* ---------------- apparition au scroll ---------------- */

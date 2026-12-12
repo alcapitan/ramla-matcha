@@ -748,22 +748,108 @@ app.get(["/shop", "/shop/"], (req, res) => {
   const flagship =
     products.find((p) => p.category === "matcha") || products[0];
   if (!flagship) {
+    res.set("Cache-Control", "no-cache");
     return res.sendFile(path.join(__dirname, "public", "shop.html"));
   }
   return res.redirect(302, `/product/${encodeURIComponent(flagship.id)}`);
 });
-app.get("/product/:id", (req, res) =>
-  res.sendFile(path.join(__dirname, "public", "shop.html")),
-);
+const SHOP_TEMPLATE_PATH = path.join(__dirname, "public", "shop.html");
+function renderProductHtml(product, baseUrl) {
+  const tpl = fs.readFileSync(SHOP_TEMPLATE_PATH, "utf8");
+  const name =
+    product.name?.en || Object.values(product.name || {})[0] || product.id;
+  const title = `${name} — Ramla رملة Matcha`;
+  const desc =
+    product.shortDescription?.en ||
+    product.description?.en ||
+    `${name} — ${product.price} DA, cash on delivery in 58 wilayas.`;
+  const canonical = `${baseUrl}/product/${encodeURIComponent(product.id)}`;
+  const rawImg = product.image || "/img/tin.jpg";
+  const image = /^https?:\/\//i.test(rawImg)
+    ? rawImg
+    : `${baseUrl}${rawImg.startsWith("/") ? rawImg : "/" + rawImg}`;
+  const ldJson = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name,
+    description: desc,
+    image,
+    brand: { "@type": "Brand", name: "Ramla رملة Matcha" },
+    offers: {
+      "@type": "Offer",
+      url: canonical,
+      priceCurrency: "DZD",
+      price: product.price,
+      availability: product.inStock
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
+    },
+  }).replace(/</g, "\\u003c");
+  const extraHead = [
+    `        <link rel="canonical" href="${esc(canonical)}" />`,
+    `        <meta property="og:type" content="product" />`,
+    `        <meta property="og:url" content="${esc(canonical)}" />`,
+    `        <meta property="og:title" content="${esc(title)}" />`,
+    `        <meta property="og:description" content="${esc(desc)}" />`,
+    `        <script type="application/ld+json">${ldJson}</script>`,
+  ].join("\n");
+
+  return tpl
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
+    .replace(
+      /<meta\s+name="description"[\s\S]*?\/>/,
+      `<meta name="description" content="${esc(desc)}" />`,
+    )
+    .replace(
+      /<meta\s+property="og:image"[\s\S]*?\/>/,
+      `<meta property="og:image" content="${esc(image)}" />`,
+    )
+    .replace("</head>", `${extraHead}\n    </head>`)
+    .replace(
+      '<h1 id="pdp-name"></h1>',
+      `<h1 id="pdp-name">${esc(name)}</h1>`,
+    );
+}
+
+app.get("/product/:id", (req, res) => {
+  const product = productsRepo.getById(req.params.id);
+  res.set("Cache-Control", "no-cache");
+  if (!product) {
+    return res
+      .status(404)
+      .sendFile(path.join(__dirname, "public", "index.html"));
+  }
+  const baseUrl = SITE_URL.replace(/\/+$/, "");
+  return res.type("text/html; charset=utf-8").send(renderProductHtml(product, baseUrl));
+});
+const LONG_CACHE_EXTS = new Set([
+  ".webp",
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".gif",
+  ".svg",
+  ".ico",
+  ".woff",
+  ".woff2",
+]);
 app.use(
   express.static(path.join(__dirname, "public"), {
     extensions: ["html"],
-    maxAge: "1h",
+    setHeaders(res, filePath) {
+      const ext = path.extname(filePath).toLowerCase();
+      if (LONG_CACHE_EXTS.has(ext)) {
+        res.setHeader("Cache-Control", "public, max-age=604800");
+      } else {
+        res.setHeader("Cache-Control", "no-cache");
+      }
+    },
   }),
 );
-app.use((req, res) =>
-  res.status(404).sendFile(path.join(__dirname, "public", "index.html")),
-);
+app.use((req, res) => {
+  res.set("Cache-Control", "no-cache");
+  return res.status(404).sendFile(path.join(__dirname, "public", "index.html"));
+});
 
 app.listen(PORT, () => {
   console.log(`Ramla Matcha en ligne sur le port ${PORT} (SQLite: ${DB_PATH})`);
