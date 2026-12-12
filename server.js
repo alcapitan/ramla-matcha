@@ -707,6 +707,12 @@ app.get("/api/admin/subscribers.csv", adminAuth, (req, res) => {
 });
 
 /* ---------- fichiers statiques & SEO ---------- */
+const safeJsonLd = (obj) => JSON.stringify(obj).replace(/</g, "\\u003c");
+const absUrl = (baseUrl, raw) =>
+  /^https?:\/\//i.test(raw)
+    ? raw
+    : `${baseUrl}${String(raw || "").startsWith("/") ? raw : "/" + raw}`;
+
 app.get("/sitemap.xml", (req, res) => {
   const settings = settingsRepo.getAll();
   const baseUrl = SITE_URL.replace(/\/+$/, "");
@@ -723,8 +729,6 @@ app.get("/sitemap.xml", (req, res) => {
     })),
     { loc: `${baseUrl}/accessories`, lastmod: legalUpdated },
     { loc: `${baseUrl}/story`, lastmod: legalUpdated },
-    { loc: `${baseUrl}/legal`, lastmod: legalUpdated },
-    { loc: `${baseUrl}/terms`, lastmod: legalUpdated },
   ];
   const xml =
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
@@ -753,7 +757,136 @@ app.get(["/shop", "/shop/"], (req, res) => {
   }
   return res.redirect(302, `/product/${encodeURIComponent(flagship.id)}`);
 });
+
+const INDEX_TEMPLATE_PATH = path.join(__dirname, "public", "index.html");
+const ACCESSORIES_TEMPLATE_PATH = path.join(__dirname, "public", "accessories.html");
 const SHOP_TEMPLATE_PATH = path.join(__dirname, "public", "shop.html");
+
+function minDeliveryFee() {
+  const rates = deliveryRepo.list();
+  const fees = rates
+    .flatMap((r) => [r.deskFee, r.homeFee])
+    .filter((f) => typeof f === "number" && f >= 0);
+  return fees.length ? Math.min(...fees) : 450;
+}
+
+function buildShippingDetails(minFee) {
+  return {
+    "@type": "OfferShippingDetails",
+    shippingRate: {
+      "@type": "MonetaryAmount",
+      value: minFee,
+      currency: "DZD",
+    },
+    shippingDestination: {
+      "@type": "DefinedRegion",
+      addressCountry: "DZ",
+    },
+    deliveryTime: {
+      "@type": "ShippingDeliveryTime",
+      handlingTime: {
+        "@type": "QuantitativeValue",
+        minValue: 0,
+        maxValue: 1,
+        unitCode: "DAY",
+      },
+      transitTime: {
+        "@type": "QuantitativeValue",
+        minValue: 1,
+        maxValue: 4,
+        unitCode: "DAY",
+      },
+    },
+  };
+}
+
+function renderHomeHtml(baseUrl) {
+  const tpl = fs.readFileSync(INDEX_TEMPLATE_PATH, "utf8");
+  const settings = settingsRepo.getAll();
+  const products = productsRepo.list();
+  const sameAs = [];
+  if (settings.instagram) sameAs.push(`https://instagram.com/${settings.instagram}`);
+  if (settings.tiktok) sameAs.push(`https://tiktok.com/@${settings.tiktok}`);
+
+  const graph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${baseUrl}/#website`,
+        url: `${baseUrl}/`,
+        name: "Ramla Matcha",
+        alternateName: "Ramla رملة Matcha",
+        inLanguage: ["en", "ar"],
+      },
+      {
+        "@type": "Organization",
+        "@id": `${baseUrl}/#organization`,
+        name: "Ramla Matcha",
+        alternateName: "Ramla رملة Matcha",
+        url: `${baseUrl}/`,
+        logo: absUrl(baseUrl, "/img/logo.png"),
+        ...(sameAs.length ? { sameAs } : {}),
+      },
+      {
+        "@type": "ItemList",
+        name: "Ramla Matcha Collection",
+        itemListElement: products.map((p, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          url: `${baseUrl}/product/${encodeURIComponent(p.id)}`,
+          name: p.name?.en || Object.values(p.name || {})[0] || p.id,
+          image: absUrl(baseUrl, p.image || "/img/tin.jpg"),
+        })),
+      },
+    ],
+  };
+
+  return tpl.replace(
+    "</head>",
+    `        <script type="application/ld+json">${safeJsonLd(graph)}</script>\n    </head>`,
+  );
+}
+
+function renderAccessoriesHtml(baseUrl) {
+  const tpl = fs.readFileSync(ACCESSORIES_TEMPLATE_PATH, "utf8");
+  const accessories = productsRepo
+    .list()
+    .filter((p) => p.category === "accessory");
+  const graph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Ramla Matcha", item: `${baseUrl}/` },
+          { "@type": "ListItem", position: 2, name: "Accessories", item: `${baseUrl}/accessories` },
+        ],
+      },
+      ...(accessories.length
+        ? [
+            {
+              "@type": "ItemList",
+              name: "Ramla Matcha Accessories",
+              itemListElement: accessories.map((p, idx) => ({
+                "@type": "ListItem",
+                position: idx + 1,
+                url: `${baseUrl}/product/${encodeURIComponent(p.id)}`,
+                name: p.name?.en || Object.values(p.name || {})[0] || p.id,
+                image: absUrl(baseUrl, p.image || "/img/whisk.jpg"),
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
+
+  return tpl.replace(
+    "</head>",
+    `        <script type="application/ld+json">${safeJsonLd(graph)}</script>\n    </head>`,
+  );
+}
+
 function renderProductHtml(product, baseUrl) {
   const tpl = fs.readFileSync(SHOP_TEMPLATE_PATH, "utf8");
   const name =
@@ -764,34 +897,61 @@ function renderProductHtml(product, baseUrl) {
     product.description?.en ||
     `${name} — ${product.price} DA, cash on delivery in 58 wilayas.`;
   const canonical = `${baseUrl}/product/${encodeURIComponent(product.id)}`;
-  const rawImg = product.image || "/img/tin.jpg";
-  const image = /^https?:\/\//i.test(rawImg)
-    ? rawImg
-    : `${baseUrl}${rawImg.startsWith("/") ? rawImg : "/" + rawImg}`;
-  const ldJson = JSON.stringify({
+  const rawGallery =
+    Array.isArray(product.gallery) && product.gallery.length
+      ? product.gallery
+      : [product.image || "/img/tin.jpg"];
+  const images = [...new Set(rawGallery.filter(Boolean))].map((img) =>
+    absUrl(baseUrl, img),
+  );
+  const primaryImage = images[0] || absUrl(baseUrl, "/img/tin.jpg");
+  const isAccessory = product.category === "accessory";
+  const graph = {
     "@context": "https://schema.org",
-    "@type": "Product",
-    name,
-    description: desc,
-    image,
-    brand: { "@type": "Brand", name: "Ramla رملة Matcha" },
-    offers: {
-      "@type": "Offer",
-      url: canonical,
-      priceCurrency: "DZD",
-      price: product.price,
-      availability: product.inStock
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
-    },
-  }).replace(/</g, "\\u003c");
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Ramla Matcha", item: `${baseUrl}/` },
+          ...(isAccessory
+            ? [{ "@type": "ListItem", position: 2, name: "Accessories", item: `${baseUrl}/accessories` }]
+            : []),
+          {
+            "@type": "ListItem",
+            position: isAccessory ? 3 : 2,
+            name,
+            item: canonical,
+          },
+        ],
+      },
+      {
+        "@type": "Product",
+        name,
+        sku: product.id,
+        description: desc,
+        image: images.length > 1 ? images : primaryImage,
+        brand: { "@type": "Brand", name: "Ramla Matcha" },
+        offers: {
+          "@type": "Offer",
+          url: canonical,
+          priceCurrency: "DZD",
+          price: product.price,
+          itemCondition: "https://schema.org/NewCondition",
+          availability: product.inStock
+            ? "https://schema.org/InStock"
+            : "https://schema.org/OutOfStock",
+          shippingDetails: buildShippingDetails(minDeliveryFee()),
+        },
+      },
+    ],
+  };
   const extraHead = [
     `        <link rel="canonical" href="${esc(canonical)}" />`,
     `        <meta property="og:type" content="product" />`,
     `        <meta property="og:url" content="${esc(canonical)}" />`,
     `        <meta property="og:title" content="${esc(title)}" />`,
     `        <meta property="og:description" content="${esc(desc)}" />`,
-    `        <script type="application/ld+json">${ldJson}</script>`,
+    `        <script type="application/ld+json">${safeJsonLd(graph)}</script>`,
   ].join("\n");
 
   return tpl
@@ -802,15 +962,33 @@ function renderProductHtml(product, baseUrl) {
     )
     .replace(
       /<meta\s+property="og:image"[\s\S]*?\/>/,
-      `<meta property="og:image" content="${esc(image)}" />`,
+      `<meta property="og:image" content="${esc(primaryImage)}" />`,
     )
     .replace("</head>", `${extraHead}\n    </head>`)
     .replace(
       '<h1 id="pdp-name"></h1>',
       `<h1 id="pdp-name">${esc(name)}</h1>`,
+    )
+    .replace(
+      '<span class="price" id="pdp-price"></span>',
+      `<span class="price" id="pdp-price">${esc(fmt(product.price))}</span>`,
+    )
+    .replace(
+      '<p class="muted" id="pdp-intro"></p>',
+      `<p class="muted" id="pdp-intro">${esc(desc)}</p>`,
     );
 }
 
+app.get("/", (req, res) => {
+  res.set("Cache-Control", "no-cache");
+  const baseUrl = SITE_URL.replace(/\/+$/, "");
+  return res.type("text/html; charset=utf-8").send(renderHomeHtml(baseUrl));
+});
+app.get(["/accessories", "/accessories/"], (req, res) => {
+  res.set("Cache-Control", "no-cache");
+  const baseUrl = SITE_URL.replace(/\/+$/, "");
+  return res.type("text/html; charset=utf-8").send(renderAccessoriesHtml(baseUrl));
+});
 app.get("/product/:id", (req, res) => {
   const product = productsRepo.getById(req.params.id);
   res.set("Cache-Control", "no-cache");
