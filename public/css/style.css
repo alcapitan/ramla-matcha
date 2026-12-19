@@ -1,32 +1,10 @@
-/* Ramla رملة Matcha — point d'entrée CSS modulaire */
-@layer tokens, reset, layout, components, pages, overrides, motion;
-
-/* Socle partagé (boutique + admin) */
-@import url("./shared/tokens.css");
-@import url("./shared/theme.css");
-@import url("./shared/rtl.css");
-
-/* Base */
-@import url("./base/reset.css");
-
-/* Mise en page */
-@import url("./layout/header.css");
-@import url("./layout/footer.css");
-@import url("./layout/grids.css");
-
-/* Composants */
-@import url("./components/buttons.css");
-@import url("./components/forms.css");
-@import url("./components/product-card.css");
-@import url("./components/modal.css");
-@import url("./components/toast.css");
-
-/* Pages */
-@import url("./pages/home.css");
-@import url("./pages/product.css");
-@import url("./pages/story.css");
-@import url("./pages/checkout.css");
-@import url("./pages/legal.css");
-
-/* Animations */
-@import url("./base/motion.css");
+/* Ramla رملة Matcha — index CSS boutique (ordre = priorité de cascade) */
+@import url("./tokens.css");        /* Tokens light-dark(), thème clair/sombre, reset partagé */
+@import url("./base.css");          /* Typographie, surfaces, grilles éditoriales, motion, RTL */
+@import url("./layout.css");        /* Annonces, en-tête sticky, navigation, pied de page */
+@import url("./components.css");    /* Boutons, cartes produit, modale newsletter, toast */
+@import url("./forms.css");         /* Formulaires, téléphone, choix livraison, promo, CGV */
+@import url("./pages/home.css");    /* Accueil : hero, marquee, sections éditoriales */
+@import url("./pages/product.css"); /* Page produit (PDP), galerie, accessoires */
+@import url("./pages/story.css");   /* Histoire & rituel */
+@import url("./pages/checkout.css");/* Panier, checkout, merci, désinscription & légal */

@@ -1,0 +1,195 @@
+/* Boutons, liens fléchés, cartes produit, modale newsletter et toast */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1.5px solid var(--matcha);
+  background: var(--matcha);
+  color: var(--on-accent);
+  padding: 15px 30px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  min-height: 50px;
+  transition: transform 0.2s ease, background 0.2s, color 0.2s;
+  &:hover { transform: translateY(-2px); background: var(--btn-hover); }
+  &:active { transform: translateY(0); }
+  &.ghost { background: transparent; color: var(--matcha); &:hover { background: var(--matcha); color: var(--on-accent); } }
+  &.light { background: var(--on-dark); color: var(--deep); border-color: var(--on-dark); &:hover { background: transparent; color: var(--on-dark); } }
+  &.block { width: 100%; }
+  &[disabled] { opacity: 0.55; pointer-events: none; }
+}
+.link-arrow {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 3px;
+  color: var(--matcha);
+}
+
+/* Grille & cartes produit */
+.products { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: clamp(18px, 2.5vw, 30px); }
+.product-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  .visual {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--sand);
+    margin-bottom: 16px;
+    :is(img, svg) { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .tag {
+      position: absolute;
+      top: 14px;
+      inset-inline-start: 14px;
+      background: var(--ivory);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+  }
+  &:hover .visual :is(img, svg) { transform: scale(1.05); }
+  h3 { font-size: 1.22rem; margin-bottom: 4px; }
+  .desc { color: var(--muted); font-size: 0.92rem; margin-bottom: 14px; flex: 1; }
+  .row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; }
+}
+.price { font-family: var(--mono); font-size: 1rem; letter-spacing: 0.04em; white-space: nowrap; }
+.price-old { opacity: 0.55; margin-inline-end: 8px; font-weight: 400; }
+.visual-placeholder { display: block; width: 100%; height: 100%; }
+.add-mini {
+  border: 1.5px solid var(--matcha);
+  background: transparent;
+  color: var(--matcha);
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  min-height: 42px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: 0.2s;
+  &:hover, &.done { background: var(--matcha); color: var(--on-accent); }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+/* Modale newsletter */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  visibility: hidden;
+  &.open {
+    visibility: visible;
+    .modal-backdrop { opacity: 1; }
+    .modal-card { transform: none; opacity: 1; }
+  }
+}
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(27, 27, 24, 0.5);
+  opacity: 0;
+  transition: opacity 0.4s;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+.modal-card {
+  position: relative;
+  width: min(820px, 100%);
+  max-height: calc(100svh - 32px);
+  overflow: auto;
+  background: var(--ivory);
+  border-radius: 22px;
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  transform: translateY(24px) scale(0.98);
+  opacity: 0;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s;
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.45);
+}
+.modal-media { min-height: 100%; img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; } }
+.modal-body {
+  padding: clamp(28px, 4vw, 48px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  h2 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); line-height: 1.15; margin: 10px 0 12px; }
+  p { color: var(--muted); font-size: 0.95rem; }
+  form { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .promo-msg { margin: 0; &:empty { display: none; } }
+  input[type="email"] { border-radius: 999px; padding: 14px 20px; }
+  .modal-fine { font-size: 0.74rem; margin-top: 12px; }
+}
+.modal-close {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  z-index: 2;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--glass);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  &:hover { background: var(--field); }
+}
+.modal-success .btn { margin-top: 8px; }
+.modal-lang { position: absolute; top: 16px; inset-inline-start: 16px; z-index: 2; }
+@media (min-width: 761px) { .modal-lang { inset-inline-start: auto; inset-inline-end: 64px; } }
+@media (max-width: 760px) {
+  .modal-card { grid-template-columns: 1fr; }
+  .modal-media { height: 210px; }
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  z-index: 90;
+  transform: translate(-50%, 140%);
+  background: var(--ink);
+  color: var(--ivory);
+  border-radius: 999px;
+  padding: 12px 14px 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.9rem;
+  box-shadow: var(--shadow);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  &.show { transform: translate(-50%, 0); }
+  a {
+    background: var(--ivory);
+    color: var(--ink);
+    text-decoration: none;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}

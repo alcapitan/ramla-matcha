@@ -1,11 +1,5 @@
-/* Ramla Matcha Admin — point d'entrée CSS modulaire */
-@layer tokens, reset, layout, components, views, overrides;
-
-/* Socle partagé (boutique + admin) */
-@import url("/css/shared/tokens.css");
-@import url("/css/shared/theme.css");
-
-/* Modules back-office */
-@import url("/admin/css/layout.css");
-@import url("/admin/css/components.css");
-@import url("/admin/css/views.css");
+/* Ramla Matcha Admin — index CSS back-office */
+@import url("/css/tokens.css");       /* Tokens light-dark(), thème clair/sombre, reset partagé */
+@import url("/admin/css/layout.css"); /* Conteneur, topbar, KPIs, onglets */
+@import url("/admin/css/components.css"); /* Boutons, filtres, cartes, badges, formulaires, tableaux, toast */
+@import url("/admin/css/views.css");  /* Commandes, produits, bannières, promos */
