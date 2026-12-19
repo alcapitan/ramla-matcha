@@ -13,7 +13,10 @@ describe("SQLite products repository", () => {
     assert.equal(second, 0);
 
     const repo = createProductRepository(db);
-    assert.equal(repo.list().length, 5);
+    assert.equal(repo.list().length, 3);
+    assert.equal(repo.list({ includeInactive: true }).length, 5);
+    assert.equal(repo.getById("glow-up-planner"), null);
+    assert.equal(repo.getById("glow-up-box"), null);
 
     const duo = repo.getById("matcha-duo");
     assert.equal(duo.category, "matcha");
@@ -23,7 +26,8 @@ describe("SQLite products repository", () => {
     assert.equal(duo.weightGrams, 60);
     assert.equal(duo.image, "/img/matcha-duo.jpg");
 
-    const planner = repo.getById("glow-up-planner");
+    const planner = repo.getById("glow-up-planner", { includeInactive: true });
+    assert.equal(planner.active, false);
     assert.equal(planner.category, "accessory");
     assert.equal(planner.price, 3500);
     assert.equal(planner.compareAtPrice, null);
@@ -38,7 +42,8 @@ describe("SQLite products repository", () => {
       "/img/glow-up-planner-ramadan.jpg",
     ]);
 
-    const glowBox = repo.getById("glow-up-box");
+    const glowBox = repo.getById("glow-up-box", { includeInactive: true });
+    assert.equal(glowBox.active, false);
     assert.equal(glowBox.category, "bundle");
     assert.equal(glowBox.price, 7000);
     assert.equal(glowBox.compareAtPrice, 7900);
@@ -70,7 +75,7 @@ describe("SQLite products repository", () => {
     const repo = createProductRepository(db);
 
     assert.equal(repo.setActive("whisk", false), true);
-    assert.equal(repo.list().length, 4);
+    assert.equal(repo.list().length, 2);
     assert.equal(repo.getById("whisk"), null);
 
     const hidden = repo.getById("whisk", { includeInactive: true });

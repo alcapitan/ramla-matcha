@@ -27,9 +27,10 @@ export function seedProductsFromLegacy(db, legacyProducts) {
   const insertEntry = (p, sortOrder) => {
     const def = DEFAULT_PRODUCTS_BY_ID.get(p.id) || {};
     const category = p.category || def.category || (p.id.startsWith("matcha") ? "matcha" : "accessory");
+    const active = (p.active ?? def.active ?? true) ? 1 : 0;
     insProd.run(
       p.id, category, Number(p.price) || 0, p.compareAtPrice ?? def.compareAtPrice ?? null,
-      null, 1, (p.featured ?? def.featured) ? 1 : 0, p.badge ?? def.badge ?? null,
+      null, active, (p.featured ?? def.featured) ? 1 : 0, p.badge ?? def.badge ?? null,
       p.weightGrams ?? def.weightGrams ?? null, sortOrder,
     );
     const names = p.name || {};
