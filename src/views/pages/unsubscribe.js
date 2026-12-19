@@ -1,10 +1,8 @@
-"use strict";
-
-const { publicPage } = require("../layout");
+import { publicPage } from "../layout.js";
 
 const LANG_BOOTSTRAP = `<script>try{const l=new URLSearchParams(location.search).get("l");if(l==="ar"||l==="en")localStorage.setItem("ramla_lang",JSON.stringify(l))}catch{}</script>`;
 
-function renderUnsubscribe() {
+export function renderUnsubscribe() {
   return publicPage({
     page: "thanks",
     title: "Unsubscribe — Ramla رملة Matcha",
@@ -21,5 +19,3 @@ function renderUnsubscribe() {
     </main>`,
   });
 }
-
-module.exports = { renderUnsubscribe };

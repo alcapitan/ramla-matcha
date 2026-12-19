@@ -1,8 +1,6 @@
-"use strict";
+import { adminPage } from "../layout.js";
 
-const { adminPage } = require("../layout");
-
-function renderAdminLogin() {
+export function renderAdminLogin() {
   return adminPage({
     title: "Connexion — Ramla رملة Admin",
     stylesheet: "/admin/login.css",
@@ -25,5 +23,3 @@ function renderAdminLogin() {
     </main>`,
   });
 }
-
-module.exports = { renderAdminLogin };

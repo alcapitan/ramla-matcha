@@ -1,14 +1,16 @@
-"use strict";
+import { publicPage } from "../layout.js";
+import { field, inputField, selectField, textareaField } from "../components.js";
 
-const { publicPage } = require("../layout");
-const { field, inputField, selectField, textareaField } = require("../components");
+const deliveryChoice = (type, checked) =>
+  `<label><input type="radio" name="deliveryType" value="${type}"${checked ? " checked" : ""} /><span><b data-i18n="co.${type}"></b><small data-i18n="co.${type}Sub"></small><br /><small class="price" data-fee="${type}"></small></span></label>`;
 
-function deliveryChoice(type, checked) {
-  return `<label><input type="radio" name="deliveryType" value="${type}"${checked ? " checked" : ""} /><span><b data-i18n="co.${type}"></b><small data-i18n="co.${type}Sub"></small><br /><small class="price" data-fee="${type}"></small></span></label>`;
-}
-
-function renderCheckout() {
-  const body = `<main class="wrap">
+export function renderCheckout() {
+  return publicPage({
+    page: "checkout",
+    title: "Checkout — Ramla رملة Matcha",
+    robots: "noindex",
+    scripts: ["/js/pages/checkout.js"],
+    body: `<main class="wrap">
     <div class="page-title"><h1 data-i18n="co.title"></h1></div>
     <form class="cart-layout" id="co-form" novalidate>
       <div>
@@ -21,10 +23,8 @@ function renderCheckout() {
             ${inputField({ id: "lastName", name: "lastName", labelI18n: "co.last", type: "", attrs: 'autocomplete="family-name" required maxlength="60"', errI18n: "co.required" })}
           </div>
           ${field({
-            id: "phone",
-            labelI18n: "co.phone",
+            id: "phone", labelI18n: "co.phone", errI18n: "co.phoneErr",
             control: `<div class="phone-wrap"><span class="prefix">🇩🇿 +213</span><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="0X XX XX XX XX" required maxlength="20" /></div><small class="muted" data-i18n="co.phoneHint"></small>`,
-            errI18n: "co.phoneErr",
           })}
           ${inputField({ id: "email", name: "email", labelI18n: "co.email", type: "email", attrs: 'autocomplete="email" dir="ltr" maxlength="254"', errI18n: "co.emailErr" })}
         </section>
@@ -62,15 +62,6 @@ function renderCheckout() {
         <p class="muted checkout-note" data-i18n="co.cod"></p>
       </aside>
     </form>
-  </main>`;
-
-  return publicPage({
-    page: "checkout",
-    title: "Checkout — Ramla رملة Matcha",
-    robots: "noindex",
-    scripts: ["/js/pages/checkout.js"],
-    body,
+  </main>`,
   });
 }
-
-module.exports = { renderCheckout };

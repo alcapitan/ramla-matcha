@@ -1,16 +1,8 @@
-"use strict";
-/**
- * Repository SQLite pour les commandes et lignes de commande.
- */
-const ALLOWED_STATUSES = new Set([
-  "new",
-  "confirmed",
-  "shipped",
-  "delivered",
-  "cancelled",
-]);
+import { tx } from "./sqlite.js";
 
-function createOrdersRepository(db) {
+const ALLOWED_STATUSES = new Set(["new", "confirmed", "shipped", "delivered", "cancelled"]);
+
+export function createOrdersRepository(db) {
   const qMaxSeq = db.prepare("SELECT COALESCE(MAX(seq), 0) AS maxSeq FROM orders");
   const qInsertOrder = db.prepare(`
     INSERT INTO orders (
@@ -19,129 +11,59 @@ function createOrdersRepository(db) {
       delivery_fee, total, whatsapp_link, terms_accepted_at, created_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
-  const qInsertItem = db.prepare(`
-    INSERT INTO order_items (order_id, product_id, product_name, qty, unit_price, line_total)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `);
-  const qListOrders = db.prepare("SELECT * FROM orders ORDER BY seq DESC");
-  const qGetOrder = db.prepare("SELECT * FROM orders WHERE id = ?");
-  const qItemsForOrder = db.prepare(
-    "SELECT product_id, product_name, qty, unit_price, line_total FROM order_items WHERE order_id = ? ORDER BY id ASC",
+  const qInsertItem = db.prepare(
+    "INSERT INTO order_items (order_id, product_id, product_name, qty, unit_price, line_total) VALUES (?, ?, ?, ?, ?, ?)",
   );
-  const qUpdateStatus = db.prepare(`
-    UPDATE orders
-    SET status     = ?,
-        updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-    WHERE id = ?
-  `);
+  const qList = db.prepare("SELECT * FROM orders ORDER BY seq DESC");
+  const qGet = db.prepare("SELECT * FROM orders WHERE id = ?");
+  const qItems = db.prepare("SELECT product_id, product_name, qty, unit_price, line_total FROM order_items WHERE order_id = ? ORDER BY id ASC");
+  const qStatus = db.prepare("UPDATE orders SET status = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?");
 
-  function hydrate(row) {
-    if (!row) return null;
-    const items = qItemsForOrder.all(row.id).map((it) => ({
-      id: it.product_id,
-      name: it.product_name,
-      qty: it.qty,
-      unitPrice: it.unit_price,
-      lineTotal: it.line_total,
-    }));
+  function hydrate(r) {
+    if (!r) return null;
     return {
-      id: row.id,
-      status: row.status,
-      lang: row.lang,
-      createdAt: row.created_at,
-      updatedAt: row.updated_at,
-      termsAcceptedAt: row.terms_accepted_at,
+      id: r.id, status: r.status, lang: r.lang, createdAt: r.created_at,
+      updatedAt: r.updated_at, termsAcceptedAt: r.terms_accepted_at,
       customer: {
-        firstName: row.first_name,
-        lastName: row.last_name,
-        phone: row.phone,
-        email: row.email,
-        commune: row.commune,
-        address: row.address,
-        notes: row.notes,
+        firstName: r.first_name, lastName: r.last_name, phone: r.phone,
+        email: r.email, commune: r.commune, address: r.address, notes: r.notes,
       },
-      wilaya: {
-        code: row.wilaya_code,
-        name: row.wilaya_name,
-      },
-      deliveryType: row.delivery_type,
-      items,
-      subtotal: row.subtotal,
-      discount: row.discount,
-      promoCode: row.promo_code,
-      deliveryFee: row.delivery_fee,
-      total: row.total,
-      whatsappLink: row.whatsapp_link,
+      wilaya: { code: r.wilaya_code, name: r.wilaya_name },
+      deliveryType: r.delivery_type,
+      items: qItems.all(r.id).map((it) => ({
+        id: it.product_id, name: it.product_name, qty: it.qty, unitPrice: it.unit_price, lineTotal: it.line_total,
+      })),
+      subtotal: r.subtotal, discount: r.discount, promoCode: r.promo_code,
+      deliveryFee: r.delivery_fee, total: r.total, whatsappLink: r.whatsapp_link,
     };
   }
 
-  function nextOrderId() {
-    const next = qMaxSeq.get().maxSeq + 1;
-    return `RML-${String(next).padStart(4, "0")}`;
-  }
-
-  function create(orderData) {
+  function create(o) {
     const now = new Date().toISOString();
-    db.exec("BEGIN");
-    try {
-      const id = orderData.id || nextOrderId();
-      const whatsappLink =
-        typeof orderData.buildWhatsappLink === "function"
-          ? orderData.buildWhatsappLink(id)
-          : orderData.whatsappLink || "";
-
+    return tx(db, () => {
+      const id = o.id || `RML-${String(qMaxSeq.get().maxSeq + 1).padStart(4, "0")}`;
+      const wa = typeof o.buildWhatsappLink === "function" ? o.buildWhatsappLink(id) : o.whatsappLink || "";
       qInsertOrder.run(
-        id,
-        orderData.status || "new",
-        orderData.lang === "ar" ? "ar" : "en",
-        orderData.customer.firstName,
-        orderData.customer.lastName,
-        orderData.customer.phone,
-        orderData.customer.email || "",
-        orderData.customer.commune,
-        orderData.customer.address,
-        orderData.customer.notes || "",
-        orderData.wilaya.code,
-        orderData.wilaya.name,
-        orderData.deliveryType,
-        orderData.subtotal,
-        orderData.discount || 0,
-        orderData.promoCode || null,
-        orderData.deliveryFee,
-        orderData.total,
-        whatsappLink,
-        orderData.termsAcceptedAt || now,
-        now,
+        id, o.status || "new", o.lang === "ar" ? "ar" : "en",
+        o.customer.firstName, o.customer.lastName, o.customer.phone, o.customer.email || "",
+        o.customer.commune, o.customer.address, o.customer.notes || "",
+        o.wilaya.code, o.wilaya.name, o.deliveryType,
+        o.subtotal, o.discount || 0, o.promoCode || null, o.deliveryFee, o.total, wa,
+        o.termsAcceptedAt || now, now,
       );
-
-      for (const it of orderData.items) {
-        qInsertItem.run(id, it.id, it.name, it.qty, it.unitPrice, it.lineTotal);
-      }
-      db.exec("COMMIT");
-      return hydrate(qGetOrder.get(id));
-    } catch (err) {
-      db.exec("ROLLBACK");
-      throw err;
-    }
+      for (const it of o.items) qInsertItem.run(id, it.id, it.name, it.qty, it.unitPrice, it.lineTotal);
+      return hydrate(qGet.get(id));
+    });
   }
 
-  function list() {
-    return qListOrders.all().map(hydrate);
-  }
-
-  function getById(id) {
-    return hydrate(qGetOrder.get(String(id || "")));
-  }
-
-  function updateStatus(id, status) {
-    if (!ALLOWED_STATUSES.has(status)) {
-      throw new Error("bad_status");
-    }
-    const res = qUpdateStatus.run(status, String(id || ""));
-    return res.changes > 0;
-  }
-
-  return { create, list, getById, updateStatus, ALLOWED_STATUSES };
+  return {
+    create,
+    list: () => qList.all().map(hydrate),
+    getById: (id) => hydrate(qGet.get(String(id || ""))),
+    updateStatus(id, status) {
+      if (!ALLOWED_STATUSES.has(status)) throw new Error("bad_status");
+      return qStatus.run(status, String(id || "")).changes > 0;
+    },
+    ALLOWED_STATUSES,
+  };
 }
-
-module.exports = { createOrdersRepository };

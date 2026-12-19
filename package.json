@@ -2,6 +2,7 @@
   "name": "ramla-matcha",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Ramla رملة Matcha — boutique en ligne (paiement à la livraison, Algérie)",
   "main": "server.js",
   "scripts": {

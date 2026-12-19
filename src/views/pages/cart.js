@@ -1,8 +1,6 @@
-"use strict";
+import { publicPage } from "../layout.js";
 
-const { publicPage } = require("../layout");
-
-function renderCart() {
+export function renderCart() {
   return publicPage({
     page: "cart",
     title: "Cart — Ramla رملة Matcha",
@@ -14,5 +12,3 @@ function renderCart() {
     </main>`,
   });
 }
-
-module.exports = { renderCart };

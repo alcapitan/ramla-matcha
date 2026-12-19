@@ -1,7 +1,7 @@
 /* Textes légaux — Mentions légales (notice) et Conditions générales de vente (terms).
    Les {{champs}} sont remplis automatiquement depuis config/shop.json → "legal".
    Pour modifier un texte : change-le dans les deux langues (en + ar). */
-window.LEGAL = {
+export const LEGAL = {
   en: {
     notice: {
       title: "Legal notice & privacy",
@@ -229,36 +229,3 @@ Phone: {{phone}} — WhatsApp: {{whatsapp}} — Email: {{email}}</p>
     },
   },
 };
-
-/* Affichage : remplit les {{champs}} avec config/shop.json → "legal".
-   Un champ vide s'affiche en jaune pour que tu le voies avant la mise en ligne. */
-window.renderLegal = async function (doc) {
-  const R = window.Ramla;
-  const root = document.getElementById("legal-root");
-  let legal = {};
-  try {
-    legal = (await R.shop()).legal || {};
-  } catch {
-    /* réseau */
-  }
-  if (!legal.domain) legal.domain = location.host;
-  const fill = (txt) =>
-    txt.replace(/\{\{(\w+)\}\}/g, (_, k) =>
-      legal[k] ? R.esc(legal[k]) : `<mark class="todo">[${k}]</mark>`,
-    );
-  function draw() {
-    const d = (window.LEGAL[R.lang()] || window.LEGAL.en)[doc];
-    document.title = `${d.title} — Ramla رملة Matcha`;
-    root.innerHTML = `<header class="page-title"><span class="eyebrow">Ramla رملة</span><h1>${d.title}</h1>
-      <p class="muted legal-updated">${fill(d.updated)}</p></header>
-      <article class="legal">${fill(d.body)}</article>`;
-    if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
-  }
-  draw();
-  document.addEventListener("langchange", draw);
-};
-
-const autoLegalRoot = document.getElementById("legal-root");
-if (autoLegalRoot && autoLegalRoot.dataset.legalKind) {
-  window.renderLegal(autoLegalRoot.dataset.legalKind);
-}

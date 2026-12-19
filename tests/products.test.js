@@ -1,8 +1,7 @@
-"use strict";
-const { describe, it } = require("node:test");
-const assert = require("node:assert/strict");
-const { openDatabase, seedProductsFromLegacy, DEFAULT_PRODUCTS } = require("../db");
-const { createProductRepository } = require("../db/products");
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { openDatabase, seedProductsFromLegacy, DEFAULT_PRODUCTS } from "../db/index.js";
+import { createProductRepository } from "../db/products.js";
 
 describe("SQLite products repository", () => {
   it("seeds default products idempotently when shop.json has no products", () => {
@@ -14,8 +13,7 @@ describe("SQLite products repository", () => {
     assert.equal(second, 0);
 
     const repo = createProductRepository(db);
-    const list = repo.list();
-    assert.equal(list.length, 5);
+    assert.equal(repo.list().length, 5);
 
     const duo = repo.getById("matcha-duo");
     assert.equal(duo.category, "matcha");
@@ -124,14 +122,8 @@ describe("SQLite products repository", () => {
 
     assert.throws(() => repo.upsert({ id: "Bad ID!", price: 100, name: { en: "X" } }), /invalid_product_id/);
     assert.throws(() => repo.upsert({ id: "ok", price: -10, name: { en: "X" } }), /invalid_price/);
-    assert.throws(
-      () => repo.upsert({ id: "ok", price: 1000, compareAtPrice: 900, name: { en: "X" } }),
-      /invalid_compare_at_price/,
-    );
-    assert.throws(
-      () => repo.upsert({ id: "ok", price: 1000, category: "invalid", name: { en: "X" } }),
-      /invalid_category/,
-    );
+    assert.throws(() => repo.upsert({ id: "ok", price: 1000, compareAtPrice: 900, name: { en: "X" } }), /invalid_compare_at_price/);
+    assert.throws(() => repo.upsert({ id: "ok", price: 1000, category: "invalid", name: { en: "X" } }), /invalid_category/);
     db.close();
   });
 });

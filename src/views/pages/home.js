@@ -1,11 +1,17 @@
-"use strict";
+import { publicPage } from "../layout.js";
+import { mosaic } from "../components.js";
 
-const { publicPage } = require("../layout");
-const { mosaic } = require("../components");
-
-function renderHome({ baseUrl, jsonLd }) {
+export function renderHome({ baseUrl, jsonLd }) {
   const canonical = `${baseUrl}/`;
-  const body = `<main>
+  return publicPage({
+    page: "home",
+    title: "Ramla رملة Matcha — Ceremonial matcha, Algeria",
+    description: "Ramla رملة — ceremonial grade matcha in a stainless steel tin, lab-tested in Europe. Delivered in all 58 wilayas, cash on delivery.",
+    canonical,
+    og: { type: "website", url: canonical, title: "Ramla رملة Matcha", description: "Ceremonial matcha with the soul of the desert. Delivered in 58 wilayas.", image: `${baseUrl}/img/hero.webp` },
+    jsonLd,
+    scripts: ["/js/pages/home.js"],
+    body: `<main>
     <section class="hero">
       <div class="hero-text">
         <span class="eyebrow reveal" data-i18n="hero.eyebrow">Ceremonial grade · Lab-tested</span>
@@ -44,15 +50,12 @@ function renderHome({ baseUrl, jsonLd }) {
     </section>
 
     <section class="section section--flush-top">
-      ${mosaic(
-        [
-          { src: "/img/model-stairs.webp" },
-          { src: "/img/matcha-iced.webp" },
-          { src: "/img/tins-stone.jpg" },
-          { src: "/img/tins-magazines.webp", cls: "frame-photo-mid" },
-        ],
-        "wrap",
-      )}
+      ${mosaic([
+        { src: "/img/model-stairs.webp" },
+        { src: "/img/matcha-iced.webp" },
+        { src: "/img/tins-stone.jpg" },
+        { src: "/img/tins-magazines.webp", cls: "frame-photo-mid" },
+      ], "wrap")}
     </section>
 
     <section class="section">
@@ -86,25 +89,6 @@ function renderHome({ baseUrl, jsonLd }) {
         <a class="btn light reveal" id="insta-btn" href="https://instagram.com/ramla.matchadz" target="_blank" rel="noopener">@ramla.matchadz</a>
       </div>
     </section>
-  </main>`;
-
-  return publicPage({
-    page: "home",
-    title: "Ramla رملة Matcha — Ceremonial matcha, Algeria",
-    description:
-      "Ramla رملة — ceremonial grade matcha in a stainless steel tin, lab-tested in Europe. Delivered in all 58 wilayas, cash on delivery.",
-    canonical,
-    og: {
-      type: "website",
-      url: canonical,
-      title: "Ramla رملة Matcha",
-      description: "Ceremonial matcha with the soul of the desert. Delivered in 58 wilayas.",
-      image: `${baseUrl}/img/hero.webp`,
-    },
-    jsonLd,
-    scripts: ["/js/pages/home.js"],
-    body,
+  </main>`,
   });
 }
-
-module.exports = { renderHome };

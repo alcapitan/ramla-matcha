@@ -1,24 +1,15 @@
-"use strict";
+import { publicPage } from "../layout.js";
 
-const { publicPage } = require("../layout");
-
-function renderAccessories({ baseUrl, jsonLd }) {
+export function renderAccessories({ baseUrl, jsonLd }) {
   const canonical = `${baseUrl}/accessories`;
   const title = "Accessories — Ramla رملة Matcha";
   const description = "Bamboo whisk, tote bag and cap — the Ramla رملة Matcha essentials.";
-
   return publicPage({
     page: "accessories",
     title,
     description,
     canonical,
-    og: {
-      type: "website",
-      url: canonical,
-      title,
-      description,
-      image: `${baseUrl}/img/whisk.jpg`,
-    },
+    og: { type: "website", url: canonical, title, description, image: `${baseUrl}/img/whisk.jpg` },
     jsonLd,
     scripts: ["/js/pages/accessories.js"],
     body: `<main>
@@ -31,5 +22,3 @@ function renderAccessories({ baseUrl, jsonLd }) {
     </main>`,
   });
 }
-
-module.exports = { renderAccessories };

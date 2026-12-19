@@ -1,23 +1,22 @@
-"use strict";
-
-const { publicPage } = require("../layout");
-const { ritualList } = require("../components");
+import { publicPage } from "../layout.js";
+import { ritualList } from "../components.js";
 
 const PROMISES = [1, 2, 3].map((i) => ({
-  titleKey: `story.promise.${i}.t`,
-  bodyKey: `story.promise.${i}`,
-  titleTag: "p",
-  titleCls: "promise-heading",
-  bodyCls: "promise-body",
+  titleKey: `story.promise.${i}.t`, bodyKey: `story.promise.${i}`,
+  titleTag: "p", titleCls: "promise-heading", bodyCls: "promise-body",
 }));
 
-function renderStory({ baseUrl }) {
+export function renderStory({ baseUrl }) {
   const canonical = `${baseUrl}/story`;
   const title = "Our Story — Ramla رملة Matcha";
-  const description =
-    "Ramla means sand in Arabic. The story of an Algerian matcha brand built on the desert and on our culture.";
-
-  const body = `<main>
+  const description = "Ramla means sand in Arabic. The story of an Algerian matcha brand built on the desert and on our culture.";
+  return publicPage({
+    page: "story",
+    title,
+    description,
+    canonical,
+    og: { type: "website", url: canonical, title, description, image: `${baseUrl}/img/street.webp` },
+    body: `<main>
     <section class="story-hero">
       <img src="/img/stairs-wide.webp" alt="Stone stairs and Ramla Matcha tins" fetchpriority="high" />
       <div class="caption">
@@ -88,22 +87,6 @@ function renderStory({ baseUrl }) {
         </div>
       </div>
     </section>
-  </main>`;
-
-  return publicPage({
-    page: "story",
-    title,
-    description,
-    canonical,
-    og: {
-      type: "website",
-      url: canonical,
-      title,
-      description,
-      image: `${baseUrl}/img/street.webp`,
-    },
-    body,
+  </main>`,
   });
 }
-
-module.exports = { renderStory };

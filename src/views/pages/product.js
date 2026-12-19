@@ -1,21 +1,22 @@
-"use strict";
+import { esc, fmt } from "../../utils/format.js";
+import { publicPage } from "../layout.js";
+import { mosaic, ritualList, svgIcon } from "../components.js";
 
-const { esc, fmt } = require("../../utils/format");
-const { publicPage } = require("../layout");
-const { mosaic, ritualList, svgIcon } = require("../components");
+const RITUAL = [1, 2, 3].map((i) => ({ titleKey: `ritual.s${i}.t`, bodyKey: `ritual.s${i}.p` }));
+const BENEFITS = [1, 2, 3, 4, 5, 6].map((i) => ({ titleKey: `shop.benefits.s${i}.t`, bodyKey: `shop.benefits.s${i}.p` }));
 
-const RITUAL_ITEMS = [1, 2, 3].map((i) => ({ titleKey: `ritual.s${i}.t`, bodyKey: `ritual.s${i}.p` }));
-const BENEFIT_ITEMS = [1, 2, 3, 4, 5, 6].map((i) => ({
-  titleKey: `shop.benefits.s${i}.t`,
-  bodyKey: `shop.benefits.s${i}.p`,
-}));
-
-function renderProduct({ product = null, meta = {}, jsonLd = null } = {}) {
-  const name = meta.name || "";
-  const priceText = product ? fmt(product.price) : "";
-  const intro = meta.desc || "";
-
-  const body = `<main>
+export function renderProduct({ product = null, meta = {}, jsonLd = null } = {}) {
+  return publicPage({
+    page: "shop",
+    title: meta.title || "Ceremonial Matcha 30g — Ramla رملة Matcha",
+    description: meta.desc || "Ceremonial grade matcha in a stainless steel tin. 3 900 DA, cash on delivery in 58 wilayas.",
+    canonical: meta.canonical || "",
+    og: product
+      ? { type: "product", url: meta.canonical, title: meta.title, description: meta.desc, image: meta.primaryImage }
+      : { image: "/img/tin.jpg" },
+    jsonLd,
+    scripts: ["/js/pages/product.js"],
+    body: `<main>
     <section class="wrap pdp">
       <div>
         <div class="gallery-main" id="gallery">
@@ -27,9 +28,9 @@ function renderProduct({ product = null, meta = {}, jsonLd = null } = {}) {
       </div>
 
       <div class="pdp-info">
-        <h1 id="pdp-name">${esc(name)}</h1>
-        <span class="price" id="pdp-price">${esc(priceText)}</span>
-        <p class="muted" id="pdp-intro">${esc(intro)}</p>
+        <h1 id="pdp-name">${esc(meta.name || "")}</h1>
+        <span class="price" id="pdp-price">${esc(product ? fmt(product.price) : "")}</span>
+        <p class="muted" id="pdp-intro">${esc(meta.desc || "")}</p>
         <div class="badges" id="pdp-badges"></div>
         <div class="qty-add">
           <div class="qty" role="group" data-i18n-aria="shop.qty">
@@ -49,14 +50,14 @@ function renderProduct({ product = null, meta = {}, jsonLd = null } = {}) {
     <section class="section" data-matcha-only>
       <div class="wrap">
         <div class="center pdp-section-head"><h2 class="reveal" data-i18n="ritual.title"></h2></div>
-        ${ritualList(RITUAL_ITEMS)}
+        ${ritualList(RITUAL)}
       </div>
     </section>
 
     <section class="section" data-matcha-only>
       <div class="wrap">
         <div class="center pdp-section-head"><h2 class="reveal" data-i18n="shop.benefits.title"></h2></div>
-        ${ritualList(BENEFIT_ITEMS)}
+        ${ritualList(BENEFITS)}
       </div>
     </section>
 
@@ -78,28 +79,6 @@ function renderProduct({ product = null, meta = {}, jsonLd = null } = {}) {
         <div class="products" id="pair"></div>
       </div>
     </section>
-  </main>`;
-
-  return publicPage({
-    page: "shop",
-    title: meta.title || "Ceremonial Matcha 30g — Ramla رملة Matcha",
-    description:
-      meta.desc ||
-      "Ceremonial grade matcha in a stainless steel tin. 3 900 DA, cash on delivery in 58 wilayas.",
-    canonical: meta.canonical || "",
-    og: product
-      ? {
-          type: "product",
-          url: meta.canonical,
-          title: meta.title,
-          description: meta.desc,
-          image: meta.primaryImage,
-        }
-      : { image: "/img/tin.jpg" },
-    jsonLd,
-    scripts: ["/js/pages/product.js"],
-    body,
+  </main>`,
   });
 }
-
-module.exports = { renderProduct };

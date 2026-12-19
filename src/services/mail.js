@@ -1,9 +1,7 @@
-"use strict";
-
-const crypto = require("crypto");
-const nodemailer = require("nodemailer");
-const { SITE_URL, SMTP_READY, MAIL_FROM, APP_SECRET } = require("../config");
-const { esc, fmt } = require("../utils/format");
+import crypto from "node:crypto";
+import nodemailer from "nodemailer";
+import { SITE_URL, SMTP_READY, MAIL_FROM, APP_SECRET } from "../config.js";
+import { esc, fmt } from "../utils/format.js";
 
 const mailer = SMTP_READY
   ? nodemailer.createTransport({
@@ -14,14 +12,9 @@ const mailer = SMTP_READY
     })
   : null;
 
-async function sendMail(opts) {
+export async function sendMail(opts) {
   if (!mailer) {
-    console.log(
-      "[mail] SMTP non configuré — e-mail non envoyé :",
-      opts.subject,
-      "→",
-      opts.to,
-    );
+    console.log("[mail] SMTP non configuré — e-mail non envoyé :", opts.subject, "→", opts.to);
     return false;
   }
   await mailer.sendMail({ from: MAIL_FROM, ...opts });
@@ -29,56 +22,46 @@ async function sendMail(opts) {
 }
 
 const unsubToken = (email) =>
-  crypto
-    .createHmac("sha256", APP_SECRET)
-    .update("unsub:" + email)
-    .digest("base64url")
-    .slice(0, 32);
+  crypto.createHmac("sha256", APP_SECRET).update("unsub:" + email).digest("base64url").slice(0, 32);
 
-function unsubUrl(email, lang) {
-  const e = Buffer.from(email).toString("base64url");
-  return `${SITE_URL}/unsubscribe?e=${e}&t=${unsubToken(email)}&l=${lang === "ar" ? "ar" : "en"}`;
-}
+const unsubUrl = (email, lang) =>
+  `${SITE_URL}/unsubscribe?e=${Buffer.from(email).toString("base64url")}&t=${unsubToken(email)}&l=${lang === "ar" ? "ar" : "en"}`;
 
-function checkUnsub(e, t) {
+export function checkUnsub(e, t) {
   let email = "";
   try {
-    email = Buffer.from(String(e || ""), "base64url")
-      .toString("utf8")
-      .toLowerCase();
+    email = Buffer.from(String(e || ""), "base64url").toString("utf8").toLowerCase();
   } catch {
     return null;
   }
   const good = Buffer.from(unsubToken(email));
   const given = Buffer.from(String(t || ""));
-  return email &&
-    good.length === given.length &&
-    crypto.timingSafeEqual(good, given)
-    ? email
-    : null;
+  return email && good.length === given.length && crypto.timingSafeEqual(good, given) ? email : null;
 }
 
-function welcomeEmail(lang, email, instagram) {
-  const t =
-    lang === "ar"
-      ? {
-          sub: "أهلًا بكِ في رملة 🍵",
-          hi: "أهلًا بكِ في مجتمع رملة",
-          p: "شكرًا لاشتراككِ في نشرتنا. سنكتب لكِ بين الحين والآخر لنشارككِ وصفات الماتشا وعودة المنتجات والإصدارات الجديدة من رملة.",
-          cta: "تصفّحي المتجر",
-          dir: "rtl",
-          why: "تصلك هذه الرسالة لأنكِ سجّلتِ في نشرة موقع رملة.",
-          unsub: "إلغاء الاشتراك",
-        }
-      : {
-          sub: "Welcome to Ramla 🍵",
-          hi: "Welcome to the Ramla community",
-          p: "Thank you for joining our newsletter. We’ll write now and then to share matcha recipes, restocks, and new drops from Ramla.",
-          cta: "Explore the shop",
-          dir: "ltr",
-          why: "You are receiving this email because you subscribed to the Ramla newsletter.",
-          unsub: "Unsubscribe",
-        };
+const WELCOME_COPY = {
+  ar: {
+    sub: "أهلًا بكِ في رملة 🍵",
+    hi: "أهلًا بكِ في مجتمع رملة",
+    p: "شكرًا لاشتراككِ في نشرتنا. سنكتب لكِ بين الحين والآخر لنشارككِ وصفات الماتشا وعودة المنتجات والإصدارات الجديدة من رملة.",
+    cta: "تصفّحي المتجر",
+    dir: "rtl",
+    why: "تصلك هذه الرسالة لأنكِ سجّلتِ في نشرة موقع رملة.",
+    unsub: "إلغاء الاشتراك",
+  },
+  en: {
+    sub: "Welcome to Ramla 🍵",
+    hi: "Welcome to the Ramla community",
+    p: "Thank you for joining our newsletter. We’ll write now and then to share matcha recipes, restocks, and new drops from Ramla.",
+    cta: "Explore the shop",
+    dir: "ltr",
+    why: "You are receiving this email because you subscribed to the Ramla newsletter.",
+    unsub: "Unsubscribe",
+  },
+};
+
+export function welcomeEmail(lang, email, instagram) {
+  const t = WELCOME_COPY[lang === "ar" ? "ar" : "en"];
   const unsub = unsubUrl(email, lang);
   const html = `<!doctype html><html dir="${t.dir}"><body style="margin:0;background:#EFE9DD;font-family:Georgia,serif;color:#1B1B18">
   <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:40px 16px">
@@ -98,19 +81,13 @@ function welcomeEmail(lang, email, instagram) {
     subject: t.sub,
     html,
     text: `${t.hi}\n\n${t.p}\n\n${SITE_URL}/shop\n\n--\n${t.why}\n${t.unsub}: ${unsub}`,
-    headers: {
-      "List-Unsubscribe": `<${unsub}>`,
-      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-    },
+    headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
   };
 }
 
-function ownerOrderEmail(o, carrier) {
+export function ownerOrderEmail(o, carrier) {
   const rows = o.items
-    .map(
-      (i) =>
-        `<tr><td style="padding:6px 0">${esc(i.name)} × ${i.qty}</td><td align="right">${fmt(i.lineTotal)}</td></tr>`,
-    )
+    .map((i) => `<tr><td style="padding:6px 0">${esc(i.name)} × ${i.qty}</td><td align="right">${fmt(i.lineTotal)}</td></tr>`)
     .join("");
   const html = `<div style="font-family:Arial,sans-serif;color:#1B1B18;max-width:560px">
   <h2 style="color:#1E4A2C">Nouvelle commande ${esc(o.id)}</h2>
@@ -126,5 +103,3 @@ function ownerOrderEmail(o, carrier) {
   <p style="font-size:12px;color:#888">Toutes les commandes : ${SITE_URL}/admin</p></div>`;
   return { subject: `🍵 Nouvelle commande ${o.id} — ${fmt(o.total)}`, html };
 }
-
-module.exports = { sendMail, checkUnsub, welcomeEmail, ownerOrderEmail };

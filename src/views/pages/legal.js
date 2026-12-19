@@ -1,23 +1,11 @@
-"use strict";
-
-const { publicPage } = require("../layout");
+import { publicPage } from "../layout.js";
 
 const LEGAL_PAGES = {
-  notice: {
-    page: "legal",
-    path: "/legal",
-    title: "Legal notice — Ramla رملة Matcha",
-    description: "Legal notice and privacy policy of Ramla رملة Matcha.",
-  },
-  terms: {
-    page: "terms",
-    path: "/terms",
-    title: "Terms of sale — Ramla رملة Matcha",
-    description: "Terms of sale and delivery conditions for Ramla رملة Matcha orders across Algeria.",
-  },
+  notice: { page: "legal", path: "/legal", title: "Legal notice — Ramla رملة Matcha", description: "Legal notice and privacy policy of Ramla رملة Matcha." },
+  terms: { page: "terms", path: "/terms", title: "Terms of sale — Ramla رملة Matcha", description: "Terms of sale and delivery conditions for Ramla رملة Matcha orders across Algeria." },
 };
 
-function renderLegal(kind, { baseUrl }) {
+export function renderLegal(kind, { baseUrl }) {
   const cfg = LEGAL_PAGES[kind] || LEGAL_PAGES.notice;
   return publicPage({
     page: cfg.page,
@@ -25,9 +13,7 @@ function renderLegal(kind, { baseUrl }) {
     description: cfg.description,
     canonical: `${baseUrl}${cfg.path}`,
     robots: "noindex, follow",
-    scripts: ["/js/legal-content.js"],
+    scripts: ["/js/pages/legal.js"],
     body: `<main class="wrap legal-main" id="legal-root" data-legal-kind="${kind}"></main>`,
   });
 }
-
-module.exports = { renderLegal };

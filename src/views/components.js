@@ -1,6 +1,4 @@
-"use strict";
-
-const { esc } = require("../utils/format");
+import { esc } from "../utils/format.js";
 
 const ICONS = {
   "chev-left": '<path d="M15 6l-6 6 6 6"/>',
@@ -16,76 +14,34 @@ const ICONS = {
   settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>',
 };
 
-function svgIcon(name, size = 16, cls = "") {
-  const c = cls ? ` class="${esc(cls)}"` : "";
-  return `<svg${c} width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ""}</svg>`;
-}
+export const svgIcon = (name, size = 16, cls = "") =>
+  `<svg${cls ? ` class="${esc(cls)}"` : ""} width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ""}</svg>`;
 
-function mosaic(items, extraClass = "") {
-  const cls = extraClass ? `mosaic ${extraClass}` : "mosaic";
-  return `<div class="${cls}">${items
-    .map(
-      ({ src, alt = "", cls: imgCls = "" }, i) =>
-        `<div class="frame m${i + 1} reveal"><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy"${imgCls ? ` class="${esc(imgCls)}"` : ""} /></div>`,
-    )
+export const mosaic = (items, extraClass = "") =>
+  `<div class="${extraClass ? `mosaic ${extraClass}` : "mosaic"}">${items
+    .map(({ src, alt = "", cls = "" }, i) =>
+      `<div class="frame m${i + 1} reveal"><img src="${esc(src)}" alt="${esc(alt)}" loading="lazy"${cls ? ` class="${esc(cls)}"` : ""} /></div>`)
     .join("")}</div>`;
-}
 
-function ritualList(items, cls = "ritual-steps") {
-  return `<ol class="${cls}">${items
-    .map(
-      ({ titleKey, bodyKey, titleTag = "h3", titleCls = "", bodyCls = "" }) =>
-        `<li class="reveal"><${titleTag}${titleCls ? ` class="${titleCls}"` : ""} data-i18n="${titleKey}"></${titleTag}><p${bodyCls ? ` class="${bodyCls}"` : ""} data-i18n="${bodyKey}"></p></li>`,
-    )
+export const ritualList = (items, cls = "ritual-steps") =>
+  `<ol class="${cls}">${items
+    .map(({ titleKey, bodyKey, titleTag = "h3", titleCls = "", bodyCls = "" }) =>
+      `<li class="reveal"><${titleTag}${titleCls ? ` class="${titleCls}"` : ""} data-i18n="${titleKey}"></${titleTag}><p${bodyCls ? ` class="${bodyCls}"` : ""} data-i18n="${bodyKey}"></p></li>`)
     .join("")}</ol>`;
-}
 
-function field({ id, label = "", labelI18n = "", control, errI18n = "", cls = "" }) {
-  const lbl = labelI18n
-    ? `<label for="${id}" data-i18n="${labelI18n}"></label>`
-    : label
-      ? `<label for="${id}">${esc(label)}</label>`
-      : "";
-  const err = errI18n ? `<span class="err" data-i18n="${errI18n}"></span>` : "";
-  return `<div class="field${cls ? " " + cls : ""}">${lbl}${control}${err}</div>`;
-}
+export const field = ({ id, label = "", labelI18n = "", control, errI18n = "", cls = "" }) =>
+  `<div class="field${cls ? " " + cls : ""}">${
+    labelI18n ? `<label for="${id}" data-i18n="${labelI18n}"></label>` : label ? `<label for="${id}">${esc(label)}</label>` : ""
+  }${control}${errI18n ? `<span class="err" data-i18n="${errI18n}"></span>` : ""}</div>`;
 
-function inputField({ id, name, label, labelI18n, type = "text", attrs = "", errI18n = "", cls = "" }) {
-  const n = name ? ` name="${name}"` : "";
-  const t = type ? ` type="${type}"` : "";
-  return field({
-    id,
-    label,
-    labelI18n,
-    errI18n,
-    cls,
-    control: `<input id="${id}"${n}${t}${attrs ? " " + attrs : ""} />`,
+export const inputField = ({ id, name, label, labelI18n, type = "text", attrs = "", errI18n = "", cls = "" }) =>
+  field({ id, label, labelI18n, errI18n, cls, control: `<input id="${id}"${name ? ` name="${name}"` : ""}${type ? ` type="${type}"` : ""}${attrs ? " " + attrs : ""} />` });
+
+export const textareaField = ({ id, name, label, labelI18n, rows = 2, attrs = "", cls = "" }) =>
+  field({ id, label, labelI18n, cls, control: `<textarea id="${id}"${name ? ` name="${name}"` : ""} rows="${rows}"${attrs ? " " + attrs : ""}></textarea>` });
+
+export const selectField = ({ id, name, label, labelI18n, options = [], attrs = "", errI18n = "" }) =>
+  field({
+    id, label, labelI18n, errI18n,
+    control: `<select id="${id}"${name ? ` name="${name}"` : ""}${attrs ? " " + attrs : ""}>${options.map(([v, text]) => `<option value="${esc(v)}">${esc(text)}</option>`).join("")}</select>`,
   });
-}
-
-function textareaField({ id, name, label, labelI18n, rows = 2, attrs = "", cls = "" }) {
-  const n = name ? ` name="${name}"` : "";
-  return field({
-    id,
-    label,
-    labelI18n,
-    cls,
-    control: `<textarea id="${id}"${n} rows="${rows}"${attrs ? " " + attrs : ""}></textarea>`,
-  });
-}
-
-function selectField({ id, name, label, labelI18n, options = [], attrs = "", errI18n = "" }) {
-  const n = name ? ` name="${name}"` : "";
-  const opts = options
-    .map(([v, text]) => `<option value="${esc(v)}">${esc(text)}</option>`)
-    .join("");
-  return field({
-    id,
-    label,
-    labelI18n,
-    errI18n,
-    control: `<select id="${id}"${n}${attrs ? " " + attrs : ""}>${opts}</select>`,
-  });
-}
-
-module.exports = { svgIcon, mosaic, ritualList, field, inputField, textareaField, selectField };

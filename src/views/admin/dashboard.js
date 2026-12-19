@@ -1,7 +1,5 @@
-"use strict";
-
-const { adminPage } = require("../layout");
-const { svgIcon, inputField, selectField, textareaField } = require("../components");
+import { adminPage } from "../layout.js";
+import { svgIcon, inputField, selectField, textareaField } from "../components.js";
 
 const KPIS = [
   ["kpi-ca", "CA confirmé", "Confirmées, expédiées et livrées"],
@@ -9,7 +7,6 @@ const KPIS = [
   ["kpi-prod", "Catalogue", "Produits actifs dans SQLite"],
   ["kpi-subs", "Communauté", '<a href="/api/admin/subscribers.csv">Exporter les abonnées (CSV)</a>'],
 ];
-
 const TABS = [
   ["orders", "Commandes", true],
   ["products", "Produits", false],
@@ -17,24 +14,22 @@ const TABS = [
   ["promos", "Promos &amp; Abonnées", false],
   ["settings", "Paramètres", false],
 ];
-
 const LEGAL_FIELDS = [
-  ["l-owner", "Propriétaire", "text"],
-  ["l-email", "E-mail contact", "email"],
-  ["l-phone", "Téléphone", "text"],
-  ["l-wa", "WhatsApp", "text"],
-  ["l-carrier", "Transporteur", "text"],
-  ["l-days", "Délai livraison (jours)", "text"],
-  ["l-address", "Adresse", "text"],
-  ["l-reg", "N° registre / carte", "text"],
-  ["l-nif", "NIF", "text"],
+  ["l-owner", "Propriétaire", "text"], ["l-email", "E-mail contact", "email"],
+  ["l-phone", "Téléphone", "text"], ["l-wa", "WhatsApp", "text"],
+  ["l-carrier", "Transporteur", "text"], ["l-days", "Délai livraison (jours)", "text"],
+  ["l-address", "Adresse", "text"], ["l-reg", "N° registre / carte", "text"], ["l-nif", "NIF", "text"],
 ];
 
 const tableCard = (headers, tbodyId, cls = "") =>
   `<div class="table-wrap${cls ? " " + cls : ""}"><table class="tbl"><thead><tr>${headers.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody id="${tbodyId}"></tbody></table></div>`;
 
-function renderAdminDashboard() {
-  const body = `<header class="topbar">
+export function renderAdminDashboard() {
+  return adminPage({
+    title: "Administration — Ramla رملة Matcha",
+    stylesheet: "/admin/admin.css",
+    scripts: ["/admin/js/dashboard.js"],
+    body: `<header class="topbar">
     <div class="wrap topbar-inner">
       <a class="brand" href="/admin">
         <img class="logo-light" src="/img/logo.png" alt="Ramla رملة Matcha" />
@@ -173,14 +168,6 @@ function renderAdminDashboard() {
       </form>
     </section>
   </main>
-  <div class="toast" id="toast" role="status"></div>`;
-
-  return adminPage({
-    title: "Administration — Ramla رملة Matcha",
-    stylesheet: "/admin/admin.css",
-    scripts: ["/admin/js/dashboard.js"],
-    body,
+  <div class="toast" id="toast" role="status"></div>`,
   });
 }
-
-module.exports = { renderAdminDashboard };

@@ -1,110 +1,60 @@
-"use strict";
+import { esc, absUrl } from "../utils/format.js";
 
-const { esc, absUrl } = require("../utils/format");
+const breadcrumb = (items) => ({
+  "@type": "BreadcrumbList",
+  itemListElement: items.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })),
+});
 
-function buildShippingDetails(minFee) {
-  return {
-    "@type": "OfferShippingDetails",
-    shippingRate: { "@type": "MonetaryAmount", value: minFee, currency: "DZD" },
-    shippingDestination: { "@type": "DefinedRegion", addressCountry: "DZ" },
-    deliveryTime: {
-      "@type": "ShippingDeliveryTime",
-      handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
-      transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 4, unitCode: "DAY" },
-    },
-  };
-}
-
-function minDeliveryFee(deliveryRepo) {
-  const fees = deliveryRepo
-    .list()
-    .flatMap((r) => [r.deskFee, r.homeFee])
-    .filter((f) => typeof f === "number" && f >= 0);
-  return fees.length ? Math.min(...fees) : 450;
-}
-
-const itemListElements = (baseUrl, products, fallbackImg) =>
-  products.map((p, idx) => ({
+const itemList = (baseUrl, name, products, fallbackImg) => ({
+  "@type": "ItemList",
+  name,
+  itemListElement: products.map((p, i) => ({
     "@type": "ListItem",
-    position: idx + 1,
+    position: i + 1,
     url: `${baseUrl}/product/${encodeURIComponent(p.id)}`,
     name: p.name?.en || Object.values(p.name || {})[0] || p.id,
     image: absUrl(baseUrl, p.image || fallbackImg),
-  }));
+  })),
+});
 
-function homeGraph(baseUrl, settings, products) {
-  const sameAs = [];
-  if (settings.instagram) sameAs.push(`https://instagram.com/${settings.instagram}`);
-  if (settings.tiktok) sameAs.push(`https://tiktok.com/@${settings.tiktok}`);
+const minDeliveryFee = (deliveryRepo) => {
+  const fees = deliveryRepo.list().flatMap((r) => [r.deskFee, r.homeFee]).filter((f) => typeof f === "number" && f >= 0);
+  return fees.length ? Math.min(...fees) : 450;
+};
 
+export function homeGraph(baseUrl, settings, products) {
+  const sameAs = [
+    settings.instagram && `https://instagram.com/${settings.instagram}`,
+    settings.tiktok && `https://tiktok.com/@${settings.tiktok}`,
+  ].filter(Boolean);
   return {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "WebSite",
-        "@id": `${baseUrl}/#website`,
-        url: `${baseUrl}/`,
-        name: "Ramla Matcha",
-        alternateName: "Ramla رملة Matcha",
-        inLanguage: ["en", "ar"],
-      },
-      {
-        "@type": "Organization",
-        "@id": `${baseUrl}/#organization`,
-        name: "Ramla Matcha",
-        alternateName: "Ramla رملة Matcha",
-        url: `${baseUrl}/`,
-        logo: absUrl(baseUrl, "/img/logo.png"),
-        ...(sameAs.length ? { sameAs } : {}),
-      },
-      {
-        "@type": "ItemList",
-        name: "Ramla Matcha Collection",
-        itemListElement: itemListElements(baseUrl, products, "/img/tin.jpg"),
-      },
+      { "@type": "WebSite", "@id": `${baseUrl}/#website`, url: `${baseUrl}/`, name: "Ramla Matcha", alternateName: "Ramla رملة Matcha", inLanguage: ["en", "ar"] },
+      { "@type": "Organization", "@id": `${baseUrl}/#organization`, name: "Ramla Matcha", alternateName: "Ramla رملة Matcha", url: `${baseUrl}/`, logo: absUrl(baseUrl, "/img/logo.png"), ...(sameAs.length ? { sameAs } : {}) },
+      itemList(baseUrl, "Ramla Matcha Collection", products, "/img/tin.jpg"),
     ],
   };
 }
 
-function accessoriesGraph(baseUrl, accessories) {
+export function accessoriesGraph(baseUrl, accessories) {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Ramla Matcha", item: `${baseUrl}/` },
-          { "@type": "ListItem", position: 2, name: "Accessories", item: `${baseUrl}/accessories` },
-        ],
-      },
-      ...(accessories.length
-        ? [
-            {
-              "@type": "ItemList",
-              name: "Ramla Matcha Accessories",
-              itemListElement: itemListElements(baseUrl, accessories, "/img/whisk.jpg"),
-            },
-          ]
-        : []),
+      breadcrumb([["Ramla Matcha", `${baseUrl}/`], ["Accessories", `${baseUrl}/accessories`]]),
+      ...(accessories.length ? [itemList(baseUrl, "Ramla Matcha Accessories", accessories, "/img/whisk.jpg")] : []),
     ],
   };
 }
 
-function productGraph(baseUrl, product, { name, desc, canonical, images, primaryImage }, deliveryRepo) {
-  const isAccessory = product.category === "accessory";
+export function productGraph(baseUrl, product, { name, desc, canonical, images, primaryImage }, deliveryRepo) {
+  const crumbs = [["Ramla Matcha", `${baseUrl}/`]];
+  if (product.category === "accessory") crumbs.push(["Accessories", `${baseUrl}/accessories`]);
+  crumbs.push([name, canonical]);
   return {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Ramla Matcha", item: `${baseUrl}/` },
-          ...(isAccessory
-            ? [{ "@type": "ListItem", position: 2, name: "Accessories", item: `${baseUrl}/accessories` }]
-            : []),
-          { "@type": "ListItem", position: isAccessory ? 3 : 2, name, item: canonical },
-        ],
-      },
+      breadcrumb(crumbs),
       {
         "@type": "Product",
         name,
@@ -118,38 +68,35 @@ function productGraph(baseUrl, product, { name, desc, canonical, images, primary
           priceCurrency: "DZD",
           price: product.price,
           itemCondition: "https://schema.org/NewCondition",
-          availability: product.inStock
-            ? "https://schema.org/InStock"
-            : "https://schema.org/OutOfStock",
-          shippingDetails: buildShippingDetails(minDeliveryFee(deliveryRepo)),
+          availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          shippingDetails: {
+            "@type": "OfferShippingDetails",
+            shippingRate: { "@type": "MonetaryAmount", value: minDeliveryFee(deliveryRepo), currency: "DZD" },
+            shippingDestination: { "@type": "DefinedRegion", addressCountry: "DZ" },
+            deliveryTime: {
+              "@type": "ShippingDeliveryTime",
+              handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+              transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 4, unitCode: "DAY" },
+            },
+          },
         },
       },
     ],
   };
 }
 
-function buildSitemapXml(baseUrl, settings, products) {
-  const legalUpdated =
+export function buildSitemapXml(baseUrl, settings, products) {
+  const fallbackDate =
     settings.legal?.lastUpdated && /^\d{4}-\d{2}-\d{2}$/.test(settings.legal.lastUpdated)
       ? settings.legal.lastUpdated
       : new Date().toISOString().slice(0, 10);
   const urls = [
-    { loc: `${baseUrl}/`, lastmod: legalUpdated },
-    ...products.map((p) => ({
-      loc: `${baseUrl}/product/${encodeURIComponent(p.id)}`,
-      lastmod: (p.updatedAt || p.createdAt || "").slice(0, 10) || legalUpdated,
-    })),
-    { loc: `${baseUrl}/accessories`, lastmod: legalUpdated },
-    { loc: `${baseUrl}/story`, lastmod: legalUpdated },
+    [`${baseUrl}/`, fallbackDate],
+    ...products.map((p) => [`${baseUrl}/product/${encodeURIComponent(p.id)}`, (p.updatedAt || p.createdAt || "").slice(0, 10) || fallbackDate]),
+    [`${baseUrl}/accessories`, fallbackDate],
+    [`${baseUrl}/story`, fallbackDate],
   ];
-  return (
-    `<?xml version="1.0" encoding="UTF-8"?>\n` +
-    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-    urls
-      .map((u) => `  <url>\n    <loc>${esc(u.loc)}</loc>\n    <lastmod>${esc(u.lastmod)}</lastmod>\n  </url>`)
-      .join("\n") +
-    `\n</urlset>\n`
-  );
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+    .map(([loc, lastmod]) => `  <url>\n    <loc>${esc(loc)}</loc>\n    <lastmod>${esc(lastmod)}</lastmod>\n  </url>`)
+    .join("\n")}\n</urlset>\n`;
 }
-
-module.exports = { homeGraph, accessoriesGraph, productGraph, buildSitemapXml };

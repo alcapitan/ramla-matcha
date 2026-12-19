@@ -1,6 +1,6 @@
 /* Textes du site — anglais (en) et arabe (ar).
    Pour modifier un texte : change la valeur dans les deux langues. */
-window.I18N = {
+export const I18N = {
   en: {
     "nav.shop": "Shop",
     "nav.story": "Our Story",

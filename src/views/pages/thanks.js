@@ -1,14 +1,8 @@
-"use strict";
+import { publicPage } from "../layout.js";
 
-const { publicPage } = require("../layout");
+const STEPS = [["💬", "ty.s1"], ["📦", "ty.s2"], ["💵", "ty.s3"]];
 
-const STEPS = [
-  ["💬", "ty.s1"],
-  ["📦", "ty.s2"],
-  ["💵", "ty.s3"],
-];
-
-function renderThanks() {
+export function renderThanks() {
   return publicPage({
     page: "thanks",
     title: "Thank you — Ramla رملة Matcha",
@@ -28,5 +22,3 @@ function renderThanks() {
     </main>`,
   });
 }
-
-module.exports = { renderThanks };

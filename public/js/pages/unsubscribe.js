@@ -1,23 +1,21 @@
-(function () {
-  const R = window.Ramla;
-  const q = new URLSearchParams(location.search);
-  const btn = document.getElementById("u-btn");
+import { $ } from "../core/dom.js";
+import { t } from "../core/i18n.js";
 
-  const show = (title, text) => {
-    const t = document.getElementById("u-title");
-    const p = document.getElementById("u-text");
-    t.dataset.i18n = title;
-    p.dataset.i18n = text;
-    t.innerHTML = R.t(title);
-    p.innerHTML = R.t(text);
-    btn.hidden = true;
-  };
+const q = new URLSearchParams(location.search);
+const btn = $("u-btn");
 
-  if (!q.get("e") || !q.get("t")) {
-    show("unsub.badTitle", "unsub.badText");
-    return;
-  }
+function show(title, text) {
+  const h = $("u-title"), p = $("u-text");
+  h.dataset.i18n = title;
+  p.dataset.i18n = text;
+  h.innerHTML = t(title);
+  p.innerHTML = t(text);
+  btn.hidden = true;
+}
 
+if (!q.get("e") || !q.get("t")) {
+  show("unsub.badTitle", "unsub.badText");
+} else {
   btn.addEventListener("click", async () => {
     btn.disabled = true;
     try {
@@ -32,4 +30,4 @@
       show("unsub.badTitle", "unsub.badText");
     }
   });
-})();
+}

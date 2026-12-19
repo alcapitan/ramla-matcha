@@ -1,19 +1,12 @@
-"use strict";
-const { describe, it } = require("node:test");
-const assert = require("node:assert/strict");
-const wilayas = require("../wilayas");
-const {
-  openDatabase,
-  seedDeliveryRates,
-  seedSettings,
-  seedSubscribersAndPromos,
-  seedOrders,
-} = require("../db");
-const { createDeliveryRepository } = require("../db/delivery");
-const { createSettingsRepository } = require("../db/settings");
-const { createPromosRepository } = require("../db/promos");
-const { createOrdersRepository } = require("../db/orders");
-const { createSessionsRepository } = require("../db/sessions");
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import wilayas from "../wilayas.js";
+import { openDatabase, seedDeliveryRates, seedSettings, seedSubscribersAndPromos, seedOrders } from "../db/index.js";
+import { createDeliveryRepository } from "../db/delivery.js";
+import { createSettingsRepository } from "../db/settings.js";
+import { createPromosRepository } from "../db/promos.js";
+import { createOrdersRepository } from "../db/orders.js";
+import { createSessionsRepository } from "../db/sessions.js";
 
 describe("SQLite delivery, settings, promos, orders & sessions", () => {
   it("seeds 58 wilayas and updates rates dynamically", () => {
@@ -58,16 +51,11 @@ describe("SQLite delivery, settings, promos, orders & sessions", () => {
     assert.equal(next.announcements[1].en, "Free gift!");
     assert.equal(next.announcements[1].level, "sand");
 
-    // Legacy singular `announcement` migration when `announcements` key is absent
     const dbLegacy = openDatabase(":memory:");
     dbLegacy
       .prepare("INSERT INTO settings (key, value) VALUES (?, ?)")
-      .run(
-        "announcement",
-        JSON.stringify({ active: true, level: "danger", en: "Holiday", ar: "عطلة" }),
-      );
-    const legacyRepo = createSettingsRepository(dbLegacy);
-    const migrated = legacyRepo.getAll().announcements;
+      .run("announcement", JSON.stringify({ active: true, level: "danger", en: "Holiday", ar: "عطلة" }));
+    const migrated = createSettingsRepository(dbLegacy).getAll().announcements;
     assert.equal(migrated.length, 2);
     assert.equal(migrated[0].en, "Holiday");
     assert.equal(migrated[1].id, "default-cod");
@@ -109,34 +97,22 @@ describe("SQLite delivery, settings, promos, orders & sessions", () => {
     const db = openDatabase(":memory:");
     seedOrders(db, {
       seq: 1,
-      list: [
-        {
-          id: "RML-0001",
-          status: "delivered",
-          lang: "en",
-          customer: { firstName: "Amina", lastName: "B", phone: "0550000001", commune: "Alger", address: "Rue 1" },
-          wilaya: { code: 16, name: "Alger" },
-          deliveryType: "home",
-          items: [{ id: "matcha-30g", name: "Matcha", qty: 1, unitPrice: 3900, lineTotal: 3900 }],
-          subtotal: 3900,
-          discount: 0,
-          deliveryFee: 700,
-          total: 4600,
-          whatsappLink: "https://wa.me/213550000001",
-        },
-      ],
+      list: [{
+        id: "RML-0001", status: "delivered", lang: "en",
+        customer: { firstName: "Amina", lastName: "B", phone: "0550000001", commune: "Alger", address: "Rue 1" },
+        wilaya: { code: 16, name: "Alger" }, deliveryType: "home",
+        items: [{ id: "matcha-30g", name: "Matcha", qty: 1, unitPrice: 3900, lineTotal: 3900 }],
+        subtotal: 3900, discount: 0, deliveryFee: 700, total: 4600,
+        whatsappLink: "https://wa.me/213550000001",
+      }],
     });
     const repo = createOrdersRepository(db);
     const created = repo.create({
       lang: "ar",
       customer: { firstName: "Sara", lastName: "K", phone: "0661234567", commune: "Oran", address: "Bd 2" },
-      wilaya: { code: 31, name: "Oran" },
-      deliveryType: "desk",
+      wilaya: { code: 31, name: "Oran" }, deliveryType: "desk",
       items: [{ id: "whisk", name: "Whisk", qty: 2, unitPrice: 1800, lineTotal: 3600 }],
-      subtotal: 3600,
-      discount: 0,
-      deliveryFee: 450,
-      total: 4050,
+      subtotal: 3600, discount: 0, deliveryFee: 450, total: 4050,
       buildWhatsappLink: (id) => `https://wa.me/213661234567?text=${id}`,
     });
 

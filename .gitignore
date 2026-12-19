@@ -1,5 +1,5 @@
 node_modules
 .env
 *.tar.gz
-data/
+/data/
 todo.md

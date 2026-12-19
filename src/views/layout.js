@@ -1,42 +1,23 @@
-"use strict";
-
-const { esc } = require("../utils/format");
+import { esc } from "../utils/format.js";
 
 const PUBLIC_FONTS =
   "https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Courier+Prime&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,100;1,9..144,300..600,100&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap";
-
 const ADMIN_FONTS =
   "https://fonts.googleapis.com/css2?family=Courier+Prime&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Fraunces:opsz,wght,SOFT@9..144,400..600,100&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap";
 
 const safeJsonLd = (obj) => JSON.stringify(obj).replace(/</g, "\\u003c");
+const moduleScripts = (list) => list.map((src) => `<script type="module" src="${esc(src)}"></script>`).join("\n    ");
 
-function publicPage({
-  page,
-  title,
-  description = "",
-  canonical = "",
-  robots = "index, follow, max-image-preview:large",
-  og = null,
-  jsonLd = null,
-  headExtra = "",
-  scripts = [],
-  body,
+export function publicPage({
+  page, title, description = "", canonical = "", robots = "index, follow, max-image-preview:large",
+  og = null, jsonLd = null, headExtra = "", scripts = [], body,
 }) {
   const ogTags = og
-    ? [
-        og.type && `<meta property="og:type" content="${esc(og.type)}" />`,
-        og.url && `<meta property="og:url" content="${esc(og.url)}" />`,
-        og.title && `<meta property="og:title" content="${esc(og.title)}" />`,
-        og.description && `<meta property="og:description" content="${esc(og.description)}" />`,
-        og.image && `<meta property="og:image" content="${esc(og.image)}" />`,
-      ]
-        .filter(Boolean)
+    ? ["type", "url", "title", "description", "image"]
+        .filter((k) => og[k])
+        .map((k) => `<meta property="og:${k}" content="${esc(og[k])}" />`)
         .join("\n    ")
     : "";
-
-  const scriptTags = ["/js/i18n.js", "/js/app.js", ...scripts]
-    .map((src) => `<script src="${esc(src)}"></script>`)
-    .join("\n    ");
 
   return `<!doctype html>
 <html lang="en">
@@ -61,12 +42,12 @@ function publicPage({
     <div id="site-header"></div>
     ${body}
     <div id="site-footer"></div>
-    ${scriptTags}
+    ${moduleScripts(["/js/app.js", ...scripts])}
   </body>
 </html>`;
 }
 
-function adminPage({ title, stylesheet, scripts = [], body }) {
+export function adminPage({ title, stylesheet, scripts = [], body }) {
   return `<!doctype html>
 <html lang="fr">
   <head>
@@ -82,9 +63,7 @@ function adminPage({ title, stylesheet, scripts = [], body }) {
   </head>
   <body>
     ${body}
-    ${scripts.map((src) => `<script src="${esc(src)}"></script>`).join("\n    ")}
+    ${moduleScripts(scripts)}
   </body>
 </html>`;
 }
-
-module.exports = { publicPage, adminPage };
