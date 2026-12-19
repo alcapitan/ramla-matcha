@@ -22,30 +22,7 @@ describe("SEO & crawlability configuration", () => {
     assert.ok(robots.includes("Sitemap: https://ramla-matcha.com/sitemap.xml"));
   });
 
-  it("public HTML pages include canonical, meta description and proper robots directives", () => {
-    const indexablePages = [
-      ["index.html", "https://ramla-matcha.com/"],
-      ["accessories.html", "https://ramla-matcha.com/accessories"],
-      ["story.html", "https://ramla-matcha.com/story"],
-    ];
-    for (const [file, expectedCanonical] of indexablePages) {
-      const html = fs.readFileSync(path.join(ROOT, "public", file), "utf8");
-      assert.ok(
-        html.includes(`<link rel="canonical" href="${expectedCanonical}" />`),
-        `${file} missing canonical ${expectedCanonical}`,
-      );
-      assert.match(html, /<meta[\s\S]*?name="description"/i, `${file} missing meta description`);
-      assert.ok(html.includes("max-image-preview:large"), `${file} missing max-image-preview:large`);
-      assert.doesNotMatch(html, /noindex/i, `${file} must not contain noindex`);
-    }
-
-    for (const legalFile of ["legal.html", "terms.html"]) {
-      const html = fs.readFileSync(path.join(ROOT, "public", legalFile), "utf8");
-      assert.ok(html.includes('content="noindex, follow"'), `${legalFile} should be noindex, follow`);
-    }
-  });
-
-  it("serves rich JSON-LD on home/accessories/products and excludes legal pages from sitemap", async () => {
+  it("serves canonical, meta description, robots directives, rich JSON-LD and excludes legal pages from sitemap", async () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "ramla-seo-test-"));
     const port = 34000 + Math.floor(Math.random() * 10000);
     const baseUrl = `http://127.0.0.1:${port}`;
@@ -76,6 +53,38 @@ describe("SEO & crawlability configuration", () => {
           reject(new Error(`Server exited early with code ${code}`));
         });
       });
+
+      const indexablePages = [
+        ["/", "https://ramla-matcha.com/"],
+        ["/accessories", "https://ramla-matcha.com/accessories"],
+        ["/story", "https://ramla-matcha.com/story"],
+      ];
+      for (const [route, expectedCanonical] of indexablePages) {
+        const res = await fetch(`${baseUrl}${route}`);
+        assert.equal(res.status, 200, `${route} should return 200`);
+        const html = await res.text();
+        assert.ok(
+          html.includes(`<link rel="canonical" href="${expectedCanonical}" />`),
+          `${route} missing canonical ${expectedCanonical}`,
+        );
+        assert.match(html, /<meta[\s\S]*?name="description"/i, `${route} missing meta description`);
+        assert.ok(html.includes("max-image-preview:large"), `${route} missing max-image-preview:large`);
+        assert.doesNotMatch(html, /noindex/i, `${route} must not contain noindex`);
+      }
+
+      for (const legalRoute of ["/legal", "/terms"]) {
+        const res = await fetch(`${baseUrl}${legalRoute}`);
+        assert.equal(res.status, 200, `${legalRoute} should return 200`);
+        const html = await res.text();
+        assert.ok(html.includes('content="noindex, follow"'), `${legalRoute} should be noindex, follow`);
+      }
+
+      for (const utilRoute of ["/cart", "/checkout", "/thanks", "/unsubscribe"]) {
+        const res = await fetch(`${baseUrl}${utilRoute}`);
+        assert.equal(res.status, 200, `${utilRoute} should return 200`);
+        const html = await res.text();
+        assert.ok(html.includes('content="noindex"'), `${utilRoute} should be noindex`);
+      }
 
       const homeRes = await fetch(`${baseUrl}/`);
       assert.equal(homeRes.status, 200);

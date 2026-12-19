@@ -257,3 +257,8 @@ window.renderLegal = async function (doc) {
   draw();
   document.addEventListener("langchange", draw);
 };
+
+const autoLegalRoot = document.getElementById("legal-root");
+if (autoLegalRoot && autoLegalRoot.dataset.legalKind) {
+  window.renderLegal(autoLegalRoot.dataset.legalKind);
+}

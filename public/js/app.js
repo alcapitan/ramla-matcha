@@ -207,7 +207,7 @@
       <a class="visual" href="${href}">${R.visual(p.image, R.pname(p))}${badgeHtml}</a>
       <h3 data-pname="${R.esc(p.id)}">${R.esc(R.pname(p))}</h3>
       <p class="desc" data-pdesc="${R.esc(p.id)}">${R.esc(desc)}</p>
-      <div class="row"><span class="price">${R.priceHtml(p)}</span>
+      <div class="row"><span class="price" data-price="${R.esc(p.id)}">${R.priceHtml(p)}</span>
       ${btnHtml}</div>
     </article>`;
   };
@@ -453,11 +453,15 @@
             io.unobserve(en.target);
           }
         }),
-      { rootMargin: "0px 0px -8% 0px" },
+      { rootMargin: "0px 0px 40px 0px", threshold: 0.01 },
     );
-    document
-      .querySelectorAll(".reveal:not(.in)")
-      .forEach((el) => io.observe(el));
+    document.querySelectorAll(".reveal:not(.in)").forEach((el) => {
+      if (el.getBoundingClientRect().top < window.innerHeight + 40) {
+        el.classList.add("in");
+      } else {
+        io.observe(el);
+      }
+    });
   };
 
   /* ---------------- mode sombre ---------------- */

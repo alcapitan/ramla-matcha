@@ -1,38 +1,38 @@
-/* Socle partagé (boutique + admin) : tokens light-dark(), bascule thème et reset minimal */
+/* Socle partagé (boutique + admin) : tokens clair/sombre, bascule thème et reset minimal */
 :root {
-  color-scheme: light dark;
-  --cream: light-dark(#efe9dd, #12150f);
-  --ivory: light-dark(#f8f4ec, #1b1f18);
-  --sand: light-dark(#e2d6bf, #262b22);
-  --sand-deep: light-dark(#c9b48f, #6e6146);
-  --matcha: light-dark(#1e4a2c, #a9cf8f);
+  color-scheme: light;
+  --cream: #efe9dd;
+  --ivory: #f8f4ec;
+  --sand: #e2d6bf;
+  --sand-deep: #c9b48f;
+  --matcha: #1e4a2c;
   --matcha-soft: #8fae6b;
-  --matcha-tint: light-dark(#dde5cf, #22311f);
-  --ink: light-dark(#1b1b18, #ece6d8);
-  --muted: light-dark(#6b675c, #a7a08f);
-  --line: light-dark(#d9d0bf, #31372c);
-  --danger: light-dark(#9b3b2e, #e2907f);
+  --matcha-tint: #dde5cf;
+  --ink: #1b1b18;
+  --muted: #6b675c;
+  --line: #d9d0bf;
+  --danger: #9b3b2e;
 
-  --deep: light-dark(#1e4a2c, #17301f);
+  --deep: #1e4a2c;
   --on-dark: #f8f4ec;
-  --on-accent: light-dark(#f8f4ec, #12150f);
-  --btn-hover: light-dark(#163a22, #c2e3aa);
-  --field: light-dark(#fff, #20251c);
-  --header-bg: light-dark(rgba(239, 233, 221, 0.86), rgba(18, 21, 15, 0.86));
-  --glass: light-dark(rgba(248, 244, 236, 0.9), rgba(27, 31, 24, 0.9));
-  --error-bg: light-dark(#f5e3de, #3a1f1a);
+  --on-accent: #f8f4ec;
+  --btn-hover: #163a22;
+  --field: #fff;
+  --header-bg: rgba(239, 233, 221, 0.86);
+  --glass: rgba(248, 244, 236, 0.9);
+  --error-bg: #f5e3de;
   --overlay-text: #fff;
-  --mark-bg: light-dark(#f6e3a1, #4a3a08);
-  --mark-ink: light-dark(#6b4e00, #f6e3a1);
+  --mark-bg: #f6e3a1;
+  --mark-ink: #6b4e00;
 
-  --amber: light-dark(#b37a1e, #e2b462);
-  --amber-bg: light-dark(#f7ecd8, #332917);
-  --blue: light-dark(#2e5d9e, #8cb5eb);
-  --blue-bg: light-dark(#e2ecf8, #1c293a);
+  --amber: #b37a1e;
+  --amber-bg: #f7ecd8;
+  --blue: #2e5d9e;
+  --blue-bg: #e2ecf8;
 
   --radius: 18px;
   --radius-sm: 12px;
-  --shadow: light-dark(0 18px 40px -22px rgba(40, 35, 20, 0.35), 0 18px 40px -22px rgba(0, 0, 0, 0.72));
+  --shadow: 0 18px 40px -22px rgba(40, 35, 20, 0.35);
 
   --serif: "Fraunces", Georgia, "Times New Roman", serif;
   --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -44,8 +44,64 @@
   --gutter: clamp(16px, 4vw, 56px);
   --max: 1240px;
 }
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --cream: #12150f;
+    --ivory: #1b1f18;
+    --sand: #262b22;
+    --sand-deep: #6e6146;
+    --matcha: #a9cf8f;
+    --matcha-tint: #22311f;
+    --ink: #ece6d8;
+    --muted: #a7a08f;
+    --line: #31372c;
+    --danger: #e2907f;
+    --deep: #17301f;
+    --on-accent: #12150f;
+    --btn-hover: #c2e3aa;
+    --field: #20251c;
+    --header-bg: rgba(18, 21, 15, 0.86);
+    --glass: rgba(27, 31, 24, 0.9);
+    --error-bg: #3a1f1a;
+    --mark-bg: #4a3a08;
+    --mark-ink: #f6e3a1;
+    --amber: #e2b462;
+    --amber-bg: #332917;
+    --blue: #8cb5eb;
+    --blue-bg: #1c293a;
+    --shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.72);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --cream: #12150f;
+  --ivory: #1b1f18;
+  --sand: #262b22;
+  --sand-deep: #6e6146;
+  --matcha: #a9cf8f;
+  --matcha-tint: #22311f;
+  --ink: #ece6d8;
+  --muted: #a7a08f;
+  --line: #31372c;
+  --danger: #e2907f;
+  --deep: #17301f;
+  --on-accent: #12150f;
+  --btn-hover: #c2e3aa;
+  --field: #20251c;
+  --header-bg: rgba(18, 21, 15, 0.86);
+  --glass: rgba(27, 31, 24, 0.9);
+  --error-bg: #3a1f1a;
+  --mark-bg: #4a3a08;
+  --mark-ink: #f6e3a1;
+  --amber: #e2b462;
+  --amber-bg: #332917;
+  --blue: #8cb5eb;
+  --blue-bg: #1c293a;
+  --shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.72);
+}
 
 /* Reset minimal partagé */
 *, *::before, *::after { box-sizing: border-box; }
