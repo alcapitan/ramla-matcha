@@ -43,7 +43,7 @@ describe("SQLite delivery, settings, promos, orders & sessions", () => {
 
     assert.equal(repo.get("instagram"), "ramla.test");
     assert.equal(repo.getAll().announcements.length, 1);
-    assert.equal(repo.getAll().announcements[0].active, true);
+    assert.equal(repo.getAll().announcements[0].active, false);
 
     const next = repo.setMany({
       discountPercent: 15,

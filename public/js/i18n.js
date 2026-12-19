@@ -85,7 +85,7 @@ window.I18N = {
       "<b>Cash on delivery.</b> Order now, we confirm with you on WhatsApp before shipping. You pay when you receive it.",
     "shop.d1.t": "Details",
     "shop.d1.c":
-      "<ul><li>Ceremonial grade matcha — 30 g</li><li>Reusable stainless steel tin</li></ul>",
+      "<ul><li>Ceremonial grade matcha — 30 g</li><li>Reusable stainless steel tin</li><li>Close the tin tightly after each use. Keep in a cool, dry place, away from light and humidity.</li></ul>",
     "shop.d1.duo.c":
       "<ul><li>2 × 30g ceremonial grade matcha</li><li>About 60 cups in total</li><li>Close the tin tightly after each use. Keep in a cool, dry place, away from light and humidity.</li></ul>",
     "shop.d1.planner.c":
@@ -112,7 +112,7 @@ window.I18N = {
     "shop.benefits.s6.p":
       "Roughly 60–100 mg per 3 g serving. Not recommended for children or for pregnant or breastfeeding women. If you are sensitive to caffeine, limit your intake. Matcha is a food, not a medicine.",
     "shop.gallery": "In real life",
-    "shop.pair": "Pairs well with",
+    "shop.pair": "We also recommend",
 
     "story.eyebrow": "Our story",
     "story.title": "Finding the right matcha",
@@ -233,7 +233,7 @@ window.I18N = {
     "pop.err": "Please enter a valid email address.",
     "pop.shop": "Explore the shop",
 
-    "foot.shop": "Shop",
+    "foot.shop": "Explore",
     "foot.info": "Information",
     "foot.delivery": "Delivery: 58 wilayas",
     "foot.payment": "Payment: cash on delivery",
@@ -330,7 +330,7 @@ window.I18N = {
       "<b>الدفع عند الاستلام.</b> اطلبي الآن، وسنؤكّد معكِ عبر واتساب قبل الإرسال. تدفعين عند استلام طلبك.",
     "shop.d1.t": "التفاصيل",
     "shop.d1.c":
-      "<ul><li>ماتشا سيريمونيال — 30 غ</li><li>علبة فولاذية قابلة لإعادة الاستعمال</li></ul>",
+      "<ul><li>ماتشا سيريمونيال — 30 غ</li><li>علبة فولاذية قابلة لإعادة الاستعمال</li><li>أغلقي العلبة جيدًا بعد كل استعمال. احفظيها في مكان بارد وجاف بعيدًا عن الضوء والرطوبة.</li></ul>",
     "shop.d1.duo.c":
       "<ul><li>2 × 30 جرام ماتشا رملة</li><li>حوالي 60 كوبًا في المجموع</li><li>أغلقي العلبة جيدًا بعد كل استعمال. احفظيها في مكان بارد وجاف بعيدًا عن الضوء والرطوبة.</li></ul>",
     "shop.d1.planner.c":
@@ -357,7 +357,7 @@ window.I18N = {
     "shop.benefits.s6.p":
       "حوالي 60–100 ملغ في كل 3 غ. لا يُنصح بها  الأطفال ،الحامل والمرضعة. إذا كانت لديك حساسية للكافيين، فقلّلي من استهلاكها. الماتشا غذاء وليست دواء.",
     "shop.gallery": "في الحياة اليومية",
-    "shop.pair": "يتناسب مع",
+    "shop.pair": "ننصحك أيضًا بـ",
 
     "story.eyebrow": "قصتنا",
     "story.title": "البحث عن الماتشا المناسبة",
@@ -475,7 +475,7 @@ window.I18N = {
     "pop.err": "يرجى إدخال بريد إلكتروني صحيح.",
     "pop.shop": "تصفّحي المتجر",
 
-    "foot.shop": "المتجر",
+    "foot.shop": "استكشفي",
     "foot.info": "معلومات",
     "foot.delivery": "التوصيل: 58 ولاية",
     "foot.payment": "الدفع: عند الاستلام",

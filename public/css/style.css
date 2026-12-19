@@ -130,7 +130,7 @@ html[lang="ar"] .eyebrow {
     padding: 0 var(--gutter);
 }
 .section {
-    padding: clamp(64px, 10vw, 130px) 0;
+    padding: clamp(40px, 4.5vw, 56px) 0;
 }
 .center {
     text-align: center;
@@ -1001,51 +1001,35 @@ html[dir="rtl"] .gallery-nav svg {
     padding: 14px 16px;
     font-size: 0.9rem;
 }
-.accordion {
+.pdp-details {
     margin-top: 30px;
     border-top: 1px solid var(--line);
-}
-.accordion details {
     border-bottom: 1px solid var(--line);
 }
-.accordion summary {
-    list-style: none;
-    cursor: pointer;
-    padding: 18px 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+.pdp-details-title {
+    margin: 0;
+    padding: 18px 0 12px;
     font-family: var(--mono);
     font-size: 0.82rem;
+    font-weight: 400;
     letter-spacing: 0.14em;
     text-transform: uppercase;
 }
-html[lang="ar"] .accordion summary {
+html[lang="ar"] .pdp-details-title {
     font-family: var(--arabic);
     letter-spacing: 0;
     font-size: 1rem;
 }
-.accordion summary::-webkit-details-marker {
-    display: none;
-}
-.accordion summary::after {
-    content: "+";
-    font-size: 1.3rem;
-    transition: transform 0.3s;
-}
-.accordion details[open] summary::after {
-    transform: rotate(45deg);
-}
-.accordion .content {
+.pdp-details .content {
     padding: 0 0 20px;
     color: var(--muted);
     font-size: 0.95rem;
 }
-.accordion ol {
+.pdp-details ul {
     padding-inline-start: 20px;
     margin: 0;
 }
-.accordion li {
+.pdp-details li {
     margin-bottom: 8px;
 }
 
@@ -1054,6 +1038,8 @@ html[lang="ar"] .accordion summary {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 20px;
+    padding: 0;
+    margin: 0;
     counter-reset: step;
 }
 .ritual-steps li {

@@ -65,7 +65,6 @@
                 </div>
 
                 <div class="pdp-info">
-                    <span class="eyebrow" id="pdp-eyebrow"></span>
                     <h1 id="pdp-name"></h1>
                     <span class="price" id="pdp-price"></span>
                     <p class="muted" id="pdp-intro"></p>
@@ -94,28 +93,36 @@
                             data-i18n="btn.add"
                         ></button>
                     </div>
-                    <div class="cod-note">
-                        <span>💵</span><span data-i18n="shop.cod"></span>
-                    </div>
 
-                    <div class="accordion">
-                        <details open>
-                            <summary data-i18n="shop.d1.t"></summary>
-                            <div class="content" id="pdp-details"></div>
-                        </details>
-                        <details data-matcha-only>
-                            <summary data-i18n="shop.d2.t"></summary>
-                            <div class="content" data-i18n="shop.d2.c"></div>
-                        </details>
-                        <details>
-                            <summary data-i18n="shop.d3.t"></summary>
-                            <div class="content" data-i18n="shop.d3.c"></div>
-                        </details>
-                        <details data-matcha-only>
-                            <summary data-i18n="shop.d4.t"></summary>
-                            <div class="content" data-i18n="shop.d4.c"></div>
-                        </details>
+                    <div class="pdp-details">
+                        <h2 class="pdp-details-title" data-i18n="shop.d1.t"></h2>
+                        <div class="content" id="pdp-details"></div>
                     </div>
+                </div>
+            </section>
+
+            <section class="section" data-matcha-only>
+                <div class="wrap">
+                    <div
+                        class="center"
+                        style="max-width: 720px; margin: 0 auto 56px"
+                    >
+                        <h2 class="reveal" data-i18n="ritual.title"></h2>
+                    </div>
+                    <ol class="ritual-steps">
+                        <li class="reveal">
+                            <h3 data-i18n="ritual.s1.t"></h3>
+                            <p data-i18n="ritual.s1.p"></p>
+                        </li>
+                        <li class="reveal">
+                            <h3 data-i18n="ritual.s2.t"></h3>
+                            <p data-i18n="ritual.s2.p"></p>
+                        </li>
+                        <li class="reveal">
+                            <h3 data-i18n="ritual.s3.t"></h3>
+                            <p data-i18n="ritual.s3.p"></p>
+                        </li>
+                    </ol>
                 </div>
             </section>
 
@@ -127,28 +134,28 @@
                     >
                         <h2 class="reveal" data-i18n="shop.benefits.title"></h2>
                     </div>
-                    <ol class="ritual-steps" style="padding: 0; margin: 0">
-                        <li class="reveal" style="background: var(--ivory)">
+                    <ol class="ritual-steps">
+                        <li class="reveal">
                             <h3 data-i18n="shop.benefits.s1.t"></h3>
                             <p data-i18n="shop.benefits.s1.p"></p>
                         </li>
-                        <li class="reveal" style="background: var(--ivory)">
+                        <li class="reveal">
                             <h3 data-i18n="shop.benefits.s2.t"></h3>
                             <p data-i18n="shop.benefits.s2.p"></p>
                         </li>
-                        <li class="reveal" style="background: var(--ivory)">
+                        <li class="reveal">
                             <h3 data-i18n="shop.benefits.s3.t"></h3>
                             <p data-i18n="shop.benefits.s3.p"></p>
                         </li>
-                        <li class="reveal" style="background: var(--ivory)">
+                        <li class="reveal">
                             <h3 data-i18n="shop.benefits.s4.t"></h3>
                             <p data-i18n="shop.benefits.s4.p"></p>
                         </li>
-                        <li class="reveal" style="background: var(--ivory)">
+                        <li class="reveal">
                             <h3 data-i18n="shop.benefits.s5.t"></h3>
                             <p data-i18n="shop.benefits.s5.p"></p>
                         </li>
-                        <li class="reveal" style="background: var(--ivory)">
+                        <li class="reveal">
                             <h3 data-i18n="shop.benefits.s6.t"></h3>
                             <p data-i18n="shop.benefits.s6.p"></p>
                         </li>
@@ -196,7 +203,7 @@
                 <div class="wrap">
                     <h2
                         class="reveal"
-                        style="margin-bottom: 36px"
+                        style="margin-top: 36px; margin-bottom: 36px"
                         data-i18n="shop.pair"
                     ></h2>
                     <div class="products" id="pair"></div>
@@ -373,10 +380,6 @@
                 function renderProductInfo() {
                     const name = R.pname(p);
                     document.title = `${name} — Ramla رملة Matcha`;
-                    document.getElementById("pdp-eyebrow").textContent =
-                        p.weightGrams
-                            ? `Ramla رملة · ${p.weightGrams} g`
-                            : `Ramla رملة · ${R.t("cat." + p.category)}`;
                     document.getElementById("pdp-name").textContent = name;
                     document.getElementById("pdp-price").innerHTML =
                         R.priceHtml(p);
@@ -432,11 +435,29 @@
                     setTimeout(() => renderProductInfo(), 1600);
                 });
 
+                const RECOMMENDED_PRODUCTS = {
+                    "matcha-30g": ["matcha-duo", "glow-up-box", "whisk"],
+                    "matcha-duo": ["matcha-30g", "glow-up-box", "whisk"],
+                    "glow-up-box": ["whisk", "glow-up-planner"],
+                    "glow-up-planner": ["glow-up-box"],
+                    whisk: ["matcha-30g", "matcha-duo", "glow-up-box"],
+                };
+
+                function getRecommendedProducts(currentId, products) {
+                    const byId = new Map(products.map((item) => [item.id, item]));
+                    const ids = RECOMMENDED_PRODUCTS[currentId];
+                    if (ids) {
+                        return ids.map((id) => byId.get(id)).filter(Boolean);
+                    }
+                    return products.filter((item) => item.id !== currentId);
+                }
+
                 function pair() {
-                    document.getElementById("pair").innerHTML = shop.products
-                        .filter((x) => x.id !== p.id)
-                        .map(R.productCard)
-                        .join("");
+                    const pairEl = document.getElementById("pair");
+                    const list = getRecommendedProducts(p.id, shop.products);
+                    pairEl.innerHTML = list.map(R.productCard).join("");
+                    const section = pairEl.closest("section");
+                    if (section) section.hidden = !list.length;
                     R.observe();
                 }
                 syncFromCart();

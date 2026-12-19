@@ -174,7 +174,7 @@ const DEFAULT_SETTINGS = {
   announcements: [
     {
       id: "default-cod",
-      active: true,
+      active: false,
       level: "normal",
       en: "Cash on delivery · 58 wilayas",
       ar: "الدفع عند الاستلام · 58 ولاية",
@@ -478,34 +478,69 @@ function seedDeliveryRates(db, wilayas = [], deliveryConfig = {}, carrier = "Red
 
 function seedSettings(db, shopConfig = {}) {
   const { count } = db.prepare("SELECT COUNT(*) AS count FROM settings").get();
-  if (count > 0) return 0;
-
-  const initial = {
-    currency: shopConfig.currency || DEFAULT_SETTINGS.currency,
-    discountPercent:
-      Number(shopConfig.discountPercent) || DEFAULT_SETTINGS.discountPercent,
-    instagram: shopConfig.instagram || DEFAULT_SETTINGS.instagram,
-    tiktok: shopConfig.tiktok || DEFAULT_SETTINGS.tiktok,
-    announcements: Array.isArray(shopConfig.announcements)
-      ? shopConfig.announcements
-      : DEFAULT_SETTINGS.announcements,
-    legal: { ...DEFAULT_SETTINGS.legal, ...(shopConfig.legal || {}) },
-  };
-
-  const insert = db.prepare(
-    "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
+  const markBannerMigrated = db.prepare(
+    "INSERT OR IGNORE INTO settings (key, value) VALUES ('migration.disable_default_cod_banner_v1', '1')",
   );
-  db.exec("BEGIN");
-  try {
-    for (const [k, v] of Object.entries(initial)) {
-      insert.run(k, JSON.stringify(v));
+
+  if (count === 0) {
+    const initial = {
+      currency: shopConfig.currency || DEFAULT_SETTINGS.currency,
+      discountPercent:
+        Number(shopConfig.discountPercent) || DEFAULT_SETTINGS.discountPercent,
+      instagram: shopConfig.instagram || DEFAULT_SETTINGS.instagram,
+      tiktok: shopConfig.tiktok || DEFAULT_SETTINGS.tiktok,
+      announcements: Array.isArray(shopConfig.announcements)
+        ? shopConfig.announcements
+        : DEFAULT_SETTINGS.announcements,
+      legal: { ...DEFAULT_SETTINGS.legal, ...(shopConfig.legal || {}) },
+    };
+
+    const insert = db.prepare(
+      "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
+    );
+    db.exec("BEGIN");
+    try {
+      for (const [k, v] of Object.entries(initial)) {
+        insert.run(k, JSON.stringify(v));
+      }
+      markBannerMigrated.run();
+      db.exec("COMMIT");
+      return Object.keys(initial).length;
+    } catch (err) {
+      db.exec("ROLLBACK");
+      throw err;
     }
-    db.exec("COMMIT");
-    return Object.keys(initial).length;
-  } catch (err) {
-    db.exec("ROLLBACK");
-    throw err;
   }
+
+  // Migration idempotente : désactive le bandeau par défaut "Cash on delivery · 58 wilayas".
+  const bannerMigrated = db
+    .prepare("SELECT 1 FROM settings WHERE key = 'migration.disable_default_cod_banner_v1'")
+    .get();
+  if (!bannerMigrated) {
+    db.exec("BEGIN");
+    try {
+      const row = db
+        .prepare("SELECT value FROM settings WHERE key = 'announcements'")
+        .get();
+      if (row) {
+        const list = JSON.parse(row.value);
+        if (Array.isArray(list)) {
+          const updated = list.map((b) =>
+            b && b.id === "default-cod" ? { ...b, active: false } : b,
+          );
+          db.prepare("UPDATE settings SET value = ? WHERE key = 'announcements'").run(
+            JSON.stringify(updated),
+          );
+        }
+      }
+      markBannerMigrated.run();
+      db.exec("COMMIT");
+    } catch (err) {
+      db.exec("ROLLBACK");
+      throw err;
+    }
+  }
+  return 0;
 }
 
 function seedSubscribersAndPromos(db, legacySubscribers = {}, defaultPercent = 10) {
