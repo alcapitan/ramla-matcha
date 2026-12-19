@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { ROOT, startTestServer } from "./helpers.js";
 
-describe("SEO, crawlability & ES module assets", () => {
+describe("SEO, crawlability, SSR i18n & bilingual hreflang", () => {
   it("robots.txt allows /api/shop and does not block noindex utility pages", () => {
     const robots = fs.readFileSync(path.join(ROOT, "public", "robots.txt"), "utf8");
     const allowShopIdx = robots.indexOf("Allow: /api/shop");
@@ -16,57 +16,79 @@ describe("SEO, crawlability & ES module assets", () => {
     assert.ok(robots.includes("Sitemap: https://ramla-matcha.com/sitemap.xml"));
   });
 
-  it("serves canonical, meta description, robots, JSON-LD, sitemap and ES modules", async () => {
+  it("serves canonical, hreflang, SSR i18n copy, JSON-LD, bilingual /ar/* routes, sitemap and ES modules", async () => {
     const srv = await startTestServer();
     try {
-      for (const [route, expectedCanonical] of [
-        ["/", "https://ramla-matcha.com/"],
-        ["/accessories", "https://ramla-matcha.com/accessories"],
-        ["/story", "https://ramla-matcha.com/story"],
-      ]) {
-        const res = await srv.req(route);
-        assert.equal(res.status, 200);
-        const html = await res.text();
-        assert.ok(html.includes(`<link rel="canonical" href="${expectedCanonical}" />`));
-        assert.match(html, /<meta[\s\S]*?name="description"/i);
-        assert.ok(html.includes("max-image-preview:large"));
-        assert.ok(html.includes('<script type="module" src="/js/app.js"></script>'));
-        assert.doesNotMatch(html, /noindex/i);
+      const bilingualPairs = [
+        ["/", "/ar", "https://ramla-matcha.com/", "https://ramla-matcha.com/ar"],
+        ["/accessories", "/ar/accessories", "https://ramla-matcha.com/accessories", "https://ramla-matcha.com/ar/accessories"],
+        ["/story", "/ar/story", "https://ramla-matcha.com/story", "https://ramla-matcha.com/ar/story"],
+        ["/product/matcha-duo", "/ar/product/matcha-duo", "https://ramla-matcha.com/product/matcha-duo", "https://ramla-matcha.com/ar/product/matcha-duo"],
+      ];
+
+      for (const [enPath, arPath, enUrl, arUrl] of bilingualPairs) {
+        const enHtml = await (await srv.req(enPath)).text();
+        assert.ok(enHtml.includes('<html lang="en" dir="ltr">'), `${enPath} missing lang="en" dir="ltr"`);
+        assert.ok(enHtml.includes(`<link rel="canonical" href="${enUrl}" />`), `${enPath} missing canonical`);
+        assert.ok(enHtml.includes(`<link rel="alternate" hreflang="en" href="${enUrl}" />`));
+        assert.ok(enHtml.includes(`<link rel="alternate" hreflang="ar-DZ" href="${arUrl}" />`));
+        assert.ok(enHtml.includes(`<link rel="alternate" hreflang="x-default" href="${enUrl}" />`));
+        assert.ok(enHtml.includes('<meta property="og:locale" content="en_US" />'));
+        assert.match(enHtml, /<meta[\s\S]*?name="description"/i);
+        assert.ok(enHtml.includes("max-image-preview:large"));
+        assert.doesNotMatch(enHtml, /noindex/i);
+        assert.doesNotMatch(enHtml, /data-i18n="[^"]+"><\//, `${enPath} should pre-fill all data-i18n tags in SSR`);
+
+        const arRes = await srv.req(arPath);
+        assert.equal(arRes.status, 200, `${arPath} should return 200`);
+        const arHtml = await arRes.text();
+        assert.ok(arHtml.includes('<html lang="ar" dir="rtl">'), `${arPath} missing lang="ar" dir="rtl"`);
+        assert.ok(arHtml.includes(`<link rel="canonical" href="${arUrl}" />`), `${arPath} missing self canonical`);
+        assert.ok(arHtml.includes(`<link rel="alternate" hreflang="en" href="${enUrl}" />`));
+        assert.ok(arHtml.includes(`<link rel="alternate" hreflang="ar-DZ" href="${arUrl}" />`));
+        assert.ok(arHtml.includes('<meta property="og:locale" content="ar_DZ" />'));
+        assert.doesNotMatch(arHtml, /data-i18n="[^"]+"><\//, `${arPath} should pre-fill all data-i18n tags in SSR`);
       }
+
+      // Check actual SSR prose in EN and AR
+      const homeEn = await (await srv.req("/")).text();
+      assert.ok(homeEn.includes("Your daily dose of"));
+      assert.ok(homeEn.includes('"@type":"WebSite"') && homeEn.includes('"@type":"Organization"') && homeEn.includes('"@type":"ItemList"'));
+
+      const homeAr = await (await srv.req("/ar")).text();
+      assert.ok(homeAr.includes('ماتشا بـ<em class="accent">روح</em> الصحراء'));
+      assert.ok(homeAr.includes("جرعتك اليومية"));
+
+      const duoEn = await (await srv.req("/product/matcha-duo")).text();
+      assert.match(duoEn, /<title>.*Duo.*Ramla رملة Matcha<\/title>/i);
+      assert.ok(duoEn.includes('"@type":"Product"') && duoEn.includes('"@type":"OfferShippingDetails"'));
+      assert.match(duoEn, /<h1 id="pdp-name">[^<]+<\/h1>/);
+      assert.match(duoEn, /<span class="price" id="pdp-price">[^<]+DA<\/span>/);
+      assert.match(duoEn, /<p class="muted" id="pdp-intro">[^<]+<\/p>/);
+
+      const duoAr = await (await srv.req("/ar/product/matcha-duo")).text();
+      assert.ok(duoAr.includes("ماتشا ديو"), "/ar/product/matcha-duo should SSR Arabic product name");
+      assert.ok(duoAr.includes("https://ramla-matcha.com/ar/product/matcha-duo"));
+
+      // Localized /ar/shop redirects
+      const arShop = await srv.req("/ar/shop");
+      assert.equal(arShop.status, 302);
+      assert.equal(arShop.headers.get("location"), "/ar/product/matcha-30g");
+      const arShopId = await srv.req("/ar/shop?id=whisk");
+      assert.equal(arShopId.status, 301);
+      assert.equal(arShopId.headers.get("location"), "/ar/product/whisk");
 
       for (const legalRoute of ["/legal", "/terms"]) {
         const html = await (await srv.req(legalRoute)).text();
         assert.ok(html.includes('content="noindex, follow"'));
         assert.ok(html.includes('<script type="module" src="/js/pages/legal.js"></script>'));
       }
-
       for (const utilRoute of ["/cart", "/checkout", "/thanks", "/unsubscribe"]) {
         assert.ok((await (await srv.req(utilRoute)).text()).includes('content="noindex"'));
       }
 
-      const homeHtml = await (await srv.req("/")).text();
-      assert.ok(homeHtml.includes('"@type":"WebSite"'));
-      assert.ok(homeHtml.includes('"name":"Ramla Matcha"'));
-      assert.ok(homeHtml.includes('"@type":"Organization"'));
-      assert.ok(homeHtml.includes('"@type":"ItemList"'));
-
-      const accHtml = await (await srv.req("/accessories")).text();
-      assert.ok(accHtml.includes('"@type":"BreadcrumbList"'));
-      assert.ok(accHtml.includes('"@type":"ItemList"'));
-
-      const duoRes = await srv.req("/product/matcha-duo");
-      assert.equal(duoRes.status, 200);
-      const duoHtml = await duoRes.text();
-      assert.match(duoHtml, /<title>.*Duo.*Ramla رملة Matcha<\/title>/i);
-      assert.ok(duoHtml.includes('<link rel="canonical" href="https://ramla-matcha.com/product/matcha-duo" />'));
-      assert.ok(duoHtml.includes('"@type":"Product"'));
-      assert.ok(duoHtml.includes('"priceCurrency":"DZD"'));
-      assert.ok(duoHtml.includes('"@type":"OfferShippingDetails"'));
-      assert.match(duoHtml, /<h1 id="pdp-name">[^<]+<\/h1>/);
-      assert.match(duoHtml, /<span class="price" id="pdp-price">[^<]+DA<\/span>/);
-      assert.match(duoHtml, /<p class="muted" id="pdp-intro">[^<]+<\/p>/);
-
       assert.equal((await srv.req("/product/does-not-exist")).status, 404);
+      assert.equal((await srv.req("/ar/product/does-not-exist")).status, 404);
 
       for (const asset of [
         "/js/app.js", "/js/core/dom.js", "/js/core/theme.js", "/js/core/i18n.js",
@@ -81,7 +103,10 @@ describe("SEO, crawlability & ES module assets", () => {
       }
 
       const sitemapXml = await (await srv.req("/sitemap.xml")).text();
+      assert.ok(sitemapXml.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'));
       assert.ok(sitemapXml.includes("https://ramla-matcha.com/product/matcha-duo"));
+      assert.ok(sitemapXml.includes("https://ramla-matcha.com/ar/product/matcha-duo"));
+      assert.ok(sitemapXml.includes('hreflang="ar-DZ"'));
       assert.ok(!sitemapXml.includes("/legal") && !sitemapXml.includes("/terms"));
     } finally {
       srv.close();

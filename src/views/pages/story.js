@@ -1,4 +1,4 @@
-import { publicPage } from "../layout.js";
+import { publicPage, buildAlternates } from "../layout.js";
 import { ritualList } from "../components.js";
 
 const PROMISES = [1, 2, 3].map((i) => ({
@@ -6,16 +6,31 @@ const PROMISES = [1, 2, 3].map((i) => ({
   titleTag: "p", titleCls: "promise-heading", bodyCls: "promise-body",
 }));
 
-export function renderStory({ baseUrl }) {
-  const canonical = `${baseUrl}/story`;
-  const title = "Our Story — Ramla رملة Matcha";
-  const description = "Ramla means sand in Arabic. The story of an Algerian matcha brand built on the desert and on our culture.";
+const META = {
+  en: {
+    title: "Our Story — Ramla رملة Matcha",
+    description: "Ramla means sand in Arabic. The story of an Algerian matcha brand built on the desert and on our culture.",
+  },
+  ar: {
+    title: "قصّتنا — رملة Ramla Matcha",
+    description: "رملة تعني الرمل بالعربية. قصّة علامة ماتشا جزائرية مستوحاة من الصحراء وثقافتنا.",
+  },
+};
+
+export function renderStory({ baseUrl, lang = "en" }) {
+  const m = META[lang] || META.en;
+  const alternates = buildAlternates(baseUrl, "/story");
+  const canonical = alternates[lang] || alternates.en;
+  const p = lang === "ar" ? "/ar" : "";
+
   return publicPage({
     page: "story",
-    title,
-    description,
+    lang,
+    title: m.title,
+    description: m.description,
     canonical,
-    og: { type: "website", url: canonical, title, description, image: `${baseUrl}/img/street.webp` },
+    alternates,
+    og: { type: "website", url: canonical, title: m.title, description: m.description, image: `${baseUrl}/img/street.webp` },
     body: `<main>
     <section class="story-hero">
       <img src="/img/stairs-wide.webp" alt="Stone stairs and Ramla Matcha tins" fetchpriority="high" />
@@ -83,7 +98,7 @@ export function renderStory({ baseUrl }) {
         <div class="center">
           <img class="logo-img logo-light story-logo-mark" src="/img/logo.png" alt="Ramla رملة Matcha" />
           <img class="logo-img logo-dark story-logo-mark" src="/img/logo-darkmode.png" alt="Ramla رملة Matcha" />
-          <div class="reveal"><a class="btn" href="/shop" data-i18n="story.cta"></a></div>
+          <div class="reveal"><a class="btn" href="${p}/shop" data-i18n="story.cta"></a></div>
         </div>
       </div>
     </section>

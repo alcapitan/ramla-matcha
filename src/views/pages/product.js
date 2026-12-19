@@ -5,12 +5,14 @@ import { mosaic, ritualList, svgIcon } from "../components.js";
 const RITUAL = [1, 2, 3].map((i) => ({ titleKey: `ritual.s${i}.t`, bodyKey: `ritual.s${i}.p` }));
 const BENEFITS = [1, 2, 3, 4, 5, 6].map((i) => ({ titleKey: `shop.benefits.s${i}.t`, bodyKey: `shop.benefits.s${i}.p` }));
 
-export function renderProduct({ product = null, meta = {}, jsonLd = null } = {}) {
+export function renderProduct({ product = null, meta = {}, jsonLd = null, lang = "en", alternates = null } = {}) {
   return publicPage({
     page: "shop",
+    lang,
     title: meta.title || "Ceremonial Matcha 30g — Ramla رملة Matcha",
     description: meta.desc || "Ceremonial grade matcha in a stainless steel tin. 3 900 DA, cash on delivery in 58 wilayas.",
     canonical: meta.canonical || "",
+    alternates,
     og: product
       ? { type: "product", url: meta.canonical, title: meta.title, description: meta.desc, image: meta.primaryImage }
       : { image: "/img/tin.jpg" },

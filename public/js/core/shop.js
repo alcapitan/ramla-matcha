@@ -17,7 +17,7 @@ export const getFlagship = async () => {
   return products.find((p) => p.category === "matcha") || products[0] || null;
 };
 
-export const productUrl = (p) => "/product/" + encodeURIComponent(p.id);
+export const productUrl = (p) => (getLang() === "ar" ? "/ar" : "") + "/product/" + encodeURIComponent(p.id);
 export const pname = (p) => p.name?.[getLang()] || p.name?.en || Object.values(p.name || {})[0] || p.id;
 export const pdesc = (p) => p.shortDescription?.[getLang()] || p.shortDescription?.en || p.description?.[getLang()] || p.description?.en || "";
 export const plongdesc = (p) => p.description?.[getLang()] || p.description?.en || pdesc(p);

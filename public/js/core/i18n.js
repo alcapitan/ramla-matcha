@@ -1,7 +1,12 @@
 import { I18N } from "../data/i18n.js";
 import { $$, ls } from "./dom.js";
 
-let current = ls.get("ramla_lang") || ((navigator.language || "").startsWith("ar") ? "ar" : "en");
+const BILINGUAL_RE = /^(?:\/ar)?(?:\/|\/product\/[^/]+|\/accessories|\/story)\/?$/;
+const urlIsAr = () => location.pathname === "/ar" || location.pathname.startsWith("/ar/");
+
+let current = urlIsAr()
+  ? "ar"
+  : ls.get("ramla_lang") || ((navigator.language || "").startsWith("ar") ? "ar" : "en");
 if (!I18N[current]) current = "en";
 
 export const getLang = () => current;
@@ -19,10 +24,18 @@ export function applyLang(root = document) {
   $$(".lang-toggle button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === current)));
 }
 
+function syncUrlLang(next) {
+  if (!BILINGUAL_RE.test(location.pathname)) return;
+  const base = location.pathname.replace(/^\/ar(?=\/|$)/, "") || "/";
+  const target = next === "ar" ? (base === "/" ? "/ar" : `/ar${base}`) : base;
+  if (target !== location.pathname) history.replaceState(null, "", target + location.search + location.hash);
+}
+
 export function setLang(next) {
   if (next === current || !I18N[next]) return;
   current = next;
   ls.set("ramla_lang", next);
+  syncUrlLang(next);
   applyLang();
   document.dispatchEvent(new CustomEvent("langchange"));
 }

@@ -1,25 +1,46 @@
-import { publicPage } from "../layout.js";
+import { publicPage, buildAlternates } from "../layout.js";
 import { mosaic } from "../components.js";
 
-export function renderHome({ baseUrl, jsonLd }) {
-  const canonical = `${baseUrl}/`;
-  return publicPage({
-    page: "home",
+const META = {
+  en: {
     title: "Ramla رملة Matcha — Ceremonial matcha, Algeria",
     description: "Ramla رملة — ceremonial grade matcha in a stainless steel tin, lab-tested in Europe. Delivered in all 58 wilayas, cash on delivery.",
+    ogTitle: "Ramla رملة Matcha",
+    ogDesc: "Ceremonial matcha with the soul of the desert. Delivered in 58 wilayas.",
+  },
+  ar: {
+    title: "رملة Ramla Matcha — ماتشا سيريمونيال في الجزائر",
+    description: "رملة — ماتشا سيريمونيال عالية الجودة في علبة من الفولاذ المقاوم للصدأ، مختبرة في أوروبا. توصيل إلى 58 ولاية والدفع عند الاستلام.",
+    ogTitle: "رملة Ramla Matcha",
+    ogDesc: "ماتشا سيريمونيال بروح الصحراء. توصيل إلى 58 ولاية في الجزائر.",
+  },
+};
+
+export function renderHome({ baseUrl, jsonLd, lang = "en" }) {
+  const m = META[lang] || META.en;
+  const alternates = buildAlternates(baseUrl, "/");
+  const canonical = alternates[lang] || alternates.en;
+  const p = lang === "ar" ? "/ar" : "";
+
+  return publicPage({
+    page: "home",
+    lang,
+    title: m.title,
+    description: m.description,
     canonical,
-    og: { type: "website", url: canonical, title: "Ramla رملة Matcha", description: "Ceremonial matcha with the soul of the desert. Delivered in 58 wilayas.", image: `${baseUrl}/img/hero.webp` },
+    alternates,
+    og: { type: "website", url: canonical, title: m.ogTitle, description: m.ogDesc, image: `${baseUrl}/img/hero.webp` },
     jsonLd,
     scripts: ["/js/pages/home.js"],
     body: `<main>
     <section class="hero">
       <div class="hero-text">
-        <span class="eyebrow reveal" data-i18n="hero.eyebrow">Ceremonial grade · Lab-tested</span>
-        <h1 class="reveal"><span class="ar-line">رملة</span><span data-i18n="hero.title">Matcha with the <em class="accent">soul</em> of the desert</span></h1>
-        <p class="lead reveal" data-i18n="hero.lead">Ramla means “sand” in Arabic. A vibrant ceremonial matcha in a stainless steel tin, made for your morning ritual, your workouts and your calm.</p>
+        <span class="eyebrow reveal" data-i18n="hero.eyebrow"></span>
+        <h1 class="reveal"><span class="ar-line">رملة</span><span data-i18n="hero.title"></span></h1>
+        <p class="lead reveal" data-i18n="hero.lead"></p>
         <div class="hero-cta reveal">
-          <a class="btn" href="/product/matcha-30g" data-i18n="hero.cta">Shop the matcha</a>
-          <a class="link-arrow" href="/story" data-i18n="hero.cta2">Our story</a>
+          <a class="btn" href="${p}/product/matcha-30g" data-i18n="hero.cta"></a>
+          <a class="link-arrow" href="${p}/story" data-i18n="hero.cta2"></a>
         </div>
       </div>
       <div class="hero-media">
@@ -42,7 +63,7 @@ export function renderHome({ baseUrl, jsonLd }) {
             <div><b>58</b><span data-i18n="feat.stat3"></span></div>
           </div>
           <div class="hero-cta feat-cta reveal">
-            <a class="btn" id="feat-cta" href="/shop" data-i18n="feat.cta"></a>
+            <a class="btn" id="feat-cta" href="${p}/shop" data-i18n="feat.cta"></a>
             <span class="price" id="feat-price"></span>
           </div>
         </div>
@@ -65,7 +86,7 @@ export function renderHome({ baseUrl, jsonLd }) {
           <span class="eyebrow reveal" data-i18n="storyteaser.eyebrow"></span>
           <h2 class="reveal" data-i18n="storyteaser.title"></h2>
           <p class="muted story-teaser-text reveal" data-i18n="storyteaser.text"></p>
-          <a class="btn ghost reveal" href="/story" data-i18n="storyteaser.cta"></a>
+          <a class="btn ghost reveal" href="${p}/story" data-i18n="storyteaser.cta"></a>
         </div>
       </div>
     </section>

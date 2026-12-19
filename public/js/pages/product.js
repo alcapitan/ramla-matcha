@@ -20,7 +20,7 @@ const RECOMMENDED = {
 };
 
 const shop = await getShop();
-const match = location.pathname.match(/^\/product\/([^/]+)/);
+const match = location.pathname.match(/^(?:\/ar)?\/product\/([^/]+)/);
 const reqId = match ? decodeURIComponent(match[1]) : new URLSearchParams(location.search).get("id");
 const p = reqId ? shop.products.find((x) => x.id === reqId) : await getFlagship();
 
