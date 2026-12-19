@@ -196,7 +196,7 @@
                     <div class="mini-items" id="mini-items"></div>
                     <label
                         for="promo"
-                        style="font-size: 0.84rem; font-weight: 500"
+                        class="promo-label"
                         data-i18n="co.promo"
                     ></label>
                     <div class="promo">
@@ -236,19 +236,13 @@
                             required /><span data-i18n="co.terms"></span
                     ></label>
                     <button
-                        class="btn block"
+                        class="btn block checkout-submit"
                         type="submit"
                         id="submit"
-                        style="margin-top: 14px"
                         data-i18n="co.confirm"
                     ></button>
                     <p
-                        class="muted"
-                        style="
-                            font-size: 0.84rem;
-                            margin: 14px 0 0;
-                            text-align: center;
-                        "
+                        class="muted checkout-note"
                         data-i18n="co.cod"
                     ></p>
                 </aside>
@@ -332,7 +326,7 @@
                             const max = R.maxQty(i.p);
                             const warn =
                                 i.qty > max
-                                    ? `<div style="color:var(--danger);font-size:.8rem;margin-top:2px">${max <= 0 ? R.t("btn.outOfStock") : R.t("stock.limit").replace("{{n}}", String(max))}</div>`
+                                    ? `<div class="checkout-item-warn">${max <= 0 ? R.t("btn.outOfStock") : R.t("stock.limit").replace("{{n}}", String(max))}</div>`
                                     : "";
                             return `<div class="line"><span>${R.esc(R.pname(i.p))} × ${i.qty}${warn}</span><span>${R.money(i.p.price * i.qty)}</span></div>`;
                         })

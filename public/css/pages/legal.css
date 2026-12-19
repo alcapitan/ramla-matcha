@@ -1,0 +1,48 @@
+/* Pages légales (mentions légales, CGV) */
+@layer pages {
+    .legal-main {
+        padding-bottom: 100px;
+    }
+    .legal-updated {
+        margin-top: 12px;
+    }
+    .legal {
+        max-width: 760px;
+        font-size: 1rem;
+        line-height: 1.75;
+    }
+    .legal h2 {
+        font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+        margin: 44px 0 14px;
+        padding-top: 22px;
+        border-top: 1px solid var(--line);
+        scroll-margin-top: calc(var(--header-h) + 20px);
+    }
+    .legal h2:first-child {
+        margin-top: 0;
+    }
+    .legal h3 {
+        font-size: 1.1rem;
+        margin: 22px 0 8px;
+        font-family: var(--sans);
+        font-weight: 600;
+    }
+    .legal :is(ul, ol) {
+        padding-inline-start: 22px;
+        margin: 0 0 1em;
+    }
+    .legal li {
+        margin-bottom: 6px;
+    }
+    .legal a {
+        color: var(--matcha);
+    }
+    mark.todo {
+        background: var(--mark-bg);
+        color: var(--mark-ink);
+        padding: 1px 6px;
+        border-radius: 6px;
+        font-family: var(--mono);
+        font-size: 0.88em;
+    }
+}

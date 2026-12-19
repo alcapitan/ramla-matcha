@@ -1,0 +1,89 @@
+/* Pied de page */
+@layer layout {
+    .site-footer {
+        background: var(--deep);
+        color: var(--on-dark);
+        padding: clamp(56px, 8vw, 96px) 0 30px;
+    }
+    .site-footer .logo {
+        color: var(--on-dark);
+        align-items: flex-start;
+    }
+    .footer-grid {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr 1fr;
+        gap: 40px;
+    }
+    .footer-grid h4 {
+        font-family: var(--mono);
+        font-weight: 400;
+        font-size: 0.75rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        opacity: 0.7;
+        margin: 0 0 16px;
+    }
+    .footer-follow-title {
+        margin-top: 22px;
+    }
+    .footer-grid ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+    .footer-grid li {
+        margin-bottom: 10px;
+    }
+    .footer-grid a {
+        text-decoration: none;
+        opacity: 0.9;
+    }
+    .footer-grid a:hover {
+        opacity: 1;
+        text-decoration: underline;
+    }
+    .footer-bottom {
+        margin-top: 56px;
+        padding-top: 22px;
+        border-top: 1px solid rgba(248, 244, 236, 0.18);
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 0.8rem;
+        opacity: 0.7;
+    }
+    .footer-legal {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+    }
+    .footer-legal a {
+        color: inherit;
+    }
+    .socials {
+        display: flex;
+        gap: 10px;
+    }
+    .socials a {
+        width: 42px;
+        height: 42px;
+        border: 1px solid rgba(248, 244, 236, 0.35);
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+    }
+    .socials a:hover {
+        background: var(--ivory);
+        color: var(--matcha);
+        text-decoration: none;
+    }
+    @media (max-width: 760px) {
+        .footer-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+        .footer-grid > :first-child {
+            grid-column: span 2;
+        }
+    }
+}

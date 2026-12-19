@@ -98,7 +98,7 @@
     R.pdesc(p);
   R.priceHtml = (p) =>
     p.compareAtPrice
-      ? `<s style="opacity:.55;margin-inline-end:8px;font-weight:400">${R.money(p.compareAtPrice)}</s>${R.money(p.price)}`
+      ? `<s class="price-old">${R.money(p.compareAtPrice)}</s>${R.money(p.price)}`
       : R.money(p.price);
 
   // Les illustrations .svg sont insérées dans la page pour profiter des polices du site.
@@ -115,7 +115,7 @@
           `<svg aria-label="${R.esc(alt)}" preserveAspectRatio="xMidYMid slice"`,
         );
     });
-    return `<span id="${id}" style="display:block;width:100%;height:100%"></span>`;
+    return `<span id="${id}" class="visual-placeholder"></span>`;
   };
 
   /* ---------------- panier ---------------- */
@@ -202,7 +202,7 @@
     const desc = R.pdesc(p);
     const btnHtml = p.inStock
       ? `<button class="add-mini" data-add="${R.esc(p.id)}" data-i18n="btn.add">${R.t("btn.add")}</button>`
-      : `<button class="add-mini" disabled style="opacity:.5;cursor:not-allowed" data-i18n="btn.outOfStock">${R.t("btn.outOfStock")}</button>`;
+      : `<button class="add-mini" disabled data-i18n="btn.outOfStock">${R.t("btn.outOfStock")}</button>`;
     return `<article class="product-card reveal" id="card-${R.esc(p.id)}">
       <a class="visual" href="${href}">${R.visual(p.image, R.pname(p))}${badgeHtml}</a>
       <h3 data-pname="${R.esc(p.id)}">${R.esc(R.pname(p))}</h3>
@@ -296,7 +296,7 @@
           <div class="footer-grid">
             <div>
               <a class="logo" href="/"><img class="logo-img" src="/img/logo-white.png" alt="Ramla رملة Matcha"></a>
-              <h4 style="margin-top:22px" data-i18n="foot.follow"></h4>
+              <h4 class="footer-follow-title" data-i18n="foot.follow"></h4>
               <div class="socials" data-socials></div>
             </div>
             <div>
@@ -421,7 +421,7 @@
         if (!r.ok) throw new Error(d.error || "err");
         LS.set("ramla_popup_done", true);
         const ok = m.querySelector(".modal-success");
-        ok.innerHTML = `<h2>${R.t("pop.okTitle")}</h2><p>${R.t("pop.okText")}</p><button class="btn" style="margin-top:8px">${R.t("pop.shop")}</button>`;
+        ok.innerHTML = `<h2>${R.t("pop.okTitle")}</h2><p>${R.t("pop.okText")}</p><button class="btn">${R.t("pop.shop")}</button>`;
         ok.querySelector(".btn").addEventListener("click", () => {
           close();
           if (document.body.dataset.page !== "shop") location.href = "/shop";

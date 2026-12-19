@@ -1,0 +1,249 @@
+/* Page produit et catalogue accessoires */
+@layer pages {
+    .pdp {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: clamp(28px, 5vw, 72px);
+        padding-top: clamp(28px, 4vw, 56px);
+    }
+    .gallery-main {
+        position: relative;
+        aspect-ratio: 4 / 5;
+        border-radius: var(--radius);
+        overflow: hidden;
+        background: var(--ivory);
+    }
+    .gallery-main :is(img, video) {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.6s ease;
+    }
+    .gallery-main :is(img, video).active {
+        opacity: 1;
+        pointer-events: auto;
+    }
+    .gallery-nav {
+        position: absolute;
+        z-index: 2;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: 0;
+        background: var(--glass);
+        color: var(--ink);
+        display: grid;
+        place-items: center;
+        box-shadow: var(--shadow);
+    }
+    .gallery-nav.prev {
+        inset-inline-start: 14px;
+    }
+    .gallery-nav.next {
+        inset-inline-end: 14px;
+    }
+    .gallery-dots {
+        position: absolute;
+        bottom: 16px;
+        inset-inline: 0;
+        display: flex;
+        justify-content: center;
+        gap: 7px;
+    }
+    .gallery-dots span {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: rgba(248, 244, 236, 0.6);
+        transition: 0.3s;
+    }
+    .gallery-dots span.active {
+        background: var(--ivory);
+        width: 22px;
+        border-radius: 99px;
+    }
+    .thumbs {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+        gap: 10px;
+        margin-top: 12px;
+    }
+    .thumbs button {
+        position: relative;
+        padding: 0;
+        border: 1.5px solid transparent;
+        border-radius: 10px;
+        overflow: hidden;
+        aspect-ratio: 1;
+        background: var(--sand);
+    }
+    .thumbs button[aria-current="true"] {
+        border-color: var(--matcha);
+    }
+    .thumbs :is(img, video) {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .thumbs .thumb-play {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: rgba(0, 0, 0, 0.28);
+        color: var(--overlay-text);
+        font-size: 18px;
+        pointer-events: none;
+    }
+
+    .pdp-info {
+        position: sticky;
+        top: calc(var(--header-h) + 24px);
+        align-self: start;
+    }
+    .pdp-info h1 {
+        font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+        margin-bottom: 12px;
+    }
+    .pdp-info .price {
+        font-size: 1.35rem;
+        display: block;
+        margin-bottom: 22px;
+    }
+    .badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 22px 0 28px;
+    }
+    .badges span {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-size: 0.8rem;
+        background: var(--ivory);
+    }
+    .qty-add {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+    .qty {
+        display: inline-flex;
+        align-items: center;
+        border: 1.5px solid var(--line);
+        border-radius: 999px;
+        background: var(--ivory);
+        height: 50px;
+    }
+    .qty button {
+        width: 44px;
+        height: 100%;
+        border: 0;
+        background: transparent;
+        font-size: 1.2rem;
+    }
+    .qty input {
+        width: 38px;
+        text-align: center;
+        border: 0;
+        background: transparent;
+        font-weight: 600;
+        -moz-appearance: textfield;
+    }
+    .qty input::-webkit-outer-spin-button,
+    .qty input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+    }
+    .cod-note {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        background: var(--matcha-tint);
+        border-radius: var(--radius-sm);
+        padding: 14px 16px;
+        font-size: 0.9rem;
+    }
+    .pdp-details {
+        margin-top: 30px;
+        border-block: 1px solid var(--line);
+    }
+    .pdp-details-title {
+        margin: 0;
+        padding: 18px 0 12px;
+        font-family: var(--mono);
+        font-size: 0.82rem;
+        font-weight: 400;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+    }
+    .pdp-details .content {
+        padding: 0 0 20px;
+        color: var(--muted);
+        font-size: 0.95rem;
+    }
+    .pdp-details ul {
+        padding-inline-start: 20px;
+        margin: 0;
+    }
+    .pdp-details li {
+        margin-bottom: 8px;
+    }
+    .pdp-section-head {
+        max-width: 720px;
+        margin: 0 auto 56px;
+    }
+    .pdp-gallery-title {
+        margin-bottom: 40px;
+    }
+    .pdp-pair-title {
+        margin-top: 36px;
+        margin-bottom: 36px;
+    }
+    .pdp-empty {
+        grid-column: 1 / -1;
+    }
+
+    /* Catalogue accessoires */
+    .acc-lead {
+        max-width: 34em;
+        margin: 18px auto 0;
+    }
+    .acc-list {
+        padding-bottom: 40px;
+    }
+    .acc-item {
+        padding: clamp(28px, 5vw, 64px) 0;
+    }
+    .acc-item + .acc-item {
+        border-top: 1px solid var(--line);
+    }
+    .acc-frame {
+        background: var(--ivory);
+        display: block;
+    }
+    .acc-title-link {
+        text-decoration: none;
+    }
+    .acc-desc {
+        margin: 18px 0 22px;
+        max-width: 30em;
+    }
+
+    @media (max-width: 900px) {
+        .pdp {
+            grid-template-columns: 1fr;
+        }
+        .pdp-info {
+            position: static;
+        }
+    }
+}

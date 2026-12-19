@@ -1,0 +1,30 @@
+/* Bascule visuelle clair / sombre partagée (logo + bouton thème) */
+@layer overrides {
+    .logo-dark,
+    .theme-btn .sun {
+        display: none;
+    }
+    .theme-btn .moon {
+        display: block;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) .logo-light,
+        :root:not([data-theme="light"]) .theme-btn .moon {
+            display: none;
+        }
+        :root:not([data-theme="light"]) .logo-dark,
+        :root:not([data-theme="light"]) .theme-btn .sun {
+            display: block;
+        }
+    }
+
+    :root[data-theme="dark"] .logo-light,
+    :root[data-theme="dark"] .theme-btn .moon {
+        display: none;
+    }
+    :root[data-theme="dark"] .logo-dark,
+    :root[data-theme="dark"] .theme-btn .sun {
+        display: block;
+    }
+}

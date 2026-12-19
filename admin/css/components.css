@@ -1,0 +1,349 @@
+/* Admin — boutons, filtres, cartes, badges, formulaires, tableaux et toast */
+@layer components {
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 1px solid var(--line);
+        background: var(--ivory);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 9px 18px;
+        font: inherit;
+        font-size: 0.86rem;
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+        transition:
+            transform 0.15s ease,
+            background 0.2s,
+            border-color 0.2s;
+    }
+    .btn:hover {
+        border-color: var(--matcha);
+    }
+    .btn.primary {
+        background: var(--matcha);
+        color: var(--on-accent);
+        border-color: var(--matcha);
+        font-size: 0.82rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+    .btn.primary:hover {
+        background: var(--btn-hover);
+        transform: translateY(-1px);
+    }
+    .btn.danger {
+        color: var(--danger);
+        border-color: transparent;
+        background: transparent;
+    }
+    .btn.danger:hover {
+        background: var(--error-bg);
+        border-color: var(--error-bg);
+    }
+    .btn.sm {
+        padding: 7px 13px;
+        font-size: 0.82rem;
+    }
+
+    .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+    .filters {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+    .filters button {
+        border: 1px solid var(--line);
+        background: var(--ivory);
+        color: var(--muted);
+        border-radius: 999px;
+        padding: 7px 14px;
+        font: inherit;
+        font-size: 0.84rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .filters button:hover {
+        color: var(--ink);
+        border-color: var(--sand-deep);
+    }
+    .filters button.on {
+        background: var(--matcha);
+        color: var(--on-accent);
+        border-color: var(--matcha);
+    }
+    .search-input {
+        width: 260px;
+        max-width: 100%;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--ivory);
+        color: var(--ink);
+        font: inherit;
+        font-size: 0.88rem;
+    }
+    .search-input:focus {
+        outline: none;
+        border-color: var(--matcha);
+    }
+
+    .card {
+        background: var(--ivory);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 20px 22px;
+        margin-bottom: 14px;
+        box-shadow: var(--shadow);
+    }
+    .card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding-bottom: 14px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid var(--line);
+    }
+    .card-title {
+        margin: 0;
+        font-family: var(--serif);
+        font-weight: 400;
+        font-size: 1.3rem;
+    }
+    .card-head .card-title,
+    .toolbar .card-title {
+        margin: 0;
+    }
+    .mono {
+        font-family: var(--mono);
+    }
+    .muted {
+        color: var(--muted);
+    }
+    .font-ar {
+        font-family: var(--arabic);
+    }
+    .fw-700 {
+        font-weight: 700;
+    }
+
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--sand);
+        color: var(--ink);
+    }
+    .badge::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+    .badge.new {
+        background: var(--amber-bg);
+        color: var(--amber);
+    }
+    .badge.confirmed {
+        background: var(--blue-bg);
+        color: var(--blue);
+    }
+    .badge.shipped,
+    .badge.delivered,
+    .badge.ok {
+        background: var(--matcha-tint);
+        color: var(--matcha);
+    }
+    .badge.cancelled,
+    .badge.off {
+        background: var(--error-bg);
+        color: var(--danger);
+    }
+    .pill {
+        font-size: 0.78rem;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: var(--cream);
+        border: 1px solid var(--line);
+        color: var(--muted);
+    }
+
+    :is(
+            select,
+            input[type="text"],
+            input[type="number"],
+            input[type="date"],
+            input[type="email"],
+            textarea
+        ) {
+        font: inherit;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--field);
+        color: var(--ink);
+        width: 100%;
+        transition: border-color 0.2s;
+    }
+    :is(select, input, textarea):focus {
+        outline: none;
+        border-color: var(--matcha);
+    }
+    .form-grid,
+    .form-grid-2 {
+        display: grid;
+        gap: 14px;
+        margin-bottom: 14px;
+    }
+    .form-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .form-grid-2 {
+        grid-template-columns: 1fr 1fr;
+    }
+    .field label {
+        display: block;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+        color: var(--muted);
+    }
+    .switch-row {
+        display: flex;
+        gap: 22px;
+        flex-wrap: wrap;
+        margin: 14px 0;
+    }
+    .switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        cursor: pointer;
+        font-size: 0.92rem;
+    }
+    .switch input,
+    .tbl-check {
+        accent-color: var(--matcha);
+        width: 17px;
+        height: 17px;
+    }
+
+    .table-wrap {
+        background: var(--ivory);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow-x: auto;
+        box-shadow: var(--shadow);
+    }
+    table.tbl {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    table.tbl :is(th, td) {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        font-size: 0.9rem;
+    }
+    table.tbl tr:last-child td {
+        border-bottom: none;
+    }
+    table.tbl th {
+        background: var(--cream);
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-weight: 500;
+    }
+    table.tbl :is(input[type="number"], input[type="text"]) {
+        width: 104px;
+        padding: 6px 10px;
+        font-size: 0.88rem;
+    }
+
+    .empty {
+        text-align: center;
+        padding: 56px 20px;
+        color: var(--muted);
+        background: var(--ivory);
+        border: 1px dashed var(--line);
+        border-radius: var(--radius);
+    }
+    .err-banner {
+        background: var(--error-bg);
+        color: var(--danger);
+        padding: 11px 15px;
+        border-radius: var(--radius-sm);
+        margin-bottom: 14px;
+        font-size: 0.9rem;
+    }
+    .toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 90;
+        background: var(--matcha);
+        color: var(--on-accent);
+        padding: 12px 20px;
+        border-radius: 999px;
+        font-size: 0.88rem;
+        box-shadow: var(--shadow);
+        opacity: 0;
+        transform: translateY(10px);
+        pointer-events: none;
+        transition:
+            opacity 0.25s,
+            transform 0.25s;
+    }
+    .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* Utilitaires d'espacement */
+    .mb-0 {
+        margin-bottom: 0;
+    }
+    .mb-8 {
+        margin-bottom: 8px;
+    }
+    .mb-18 {
+        margin-bottom: 18px;
+    }
+    .mb-28 {
+        margin-bottom: 28px;
+    }
+    .mt-24 {
+        margin-top: 24px;
+    }
+
+    @media (max-width: 900px) {
+        .form-grid,
+        .form-grid-2 {
+            grid-template-columns: 1fr;
+        }
+    }
+}

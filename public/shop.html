@@ -103,10 +103,7 @@
 
             <section class="section" data-matcha-only>
                 <div class="wrap">
-                    <div
-                        class="center"
-                        style="max-width: 720px; margin: 0 auto 56px"
-                    >
+                    <div class="center pdp-section-head">
                         <h2 class="reveal" data-i18n="ritual.title"></h2>
                     </div>
                     <ol class="ritual-steps">
@@ -128,10 +125,7 @@
 
             <section class="section" data-matcha-only>
                 <div class="wrap">
-                    <div
-                        class="center"
-                        style="max-width: 720px; margin: 0 auto 56px"
-                    >
+                    <div class="center pdp-section-head">
                         <h2 class="reveal" data-i18n="shop.benefits.title"></h2>
                     </div>
                     <ol class="ritual-steps">
@@ -166,8 +160,7 @@
             <section class="section" data-matcha-only>
                 <div class="wrap">
                     <h2
-                        class="reveal center"
-                        style="margin-bottom: 40px"
+                        class="pdp-gallery-title reveal center"
                         data-i18n="shop.gallery"
                     ></h2>
                     <div class="mosaic">
@@ -199,11 +192,10 @@
                 </div>
             </section>
 
-            <section class="section" style="padding-top: 0">
+            <section class="section section--flush-top">
                 <div class="wrap">
                     <h2
-                        class="reveal"
-                        style="margin-top: 36px; margin-bottom: 36px"
+                        class="pdp-pair-title reveal"
                         data-i18n="shop.pair"
                     ></h2>
                     <div class="products" id="pair"></div>
@@ -232,7 +224,7 @@
                         .querySelectorAll("[data-matcha-only]")
                         .forEach((el) => (el.hidden = true));
                     document.querySelector(".pdp").innerHTML =
-                        `<div class="empty" style="grid-column:1/-1"><p class="muted">${R.t("shop.unavailable")}</p><a class="btn" href="/shop">${R.t("nav.shop")}</a></div>`;
+                        `<div class="empty pdp-empty"><p class="muted">${R.t("shop.unavailable")}</p><a class="btn" href="/shop">${R.t("nav.shop")}</a></div>`;
                     return;
                 }
 

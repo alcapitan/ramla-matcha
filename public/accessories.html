@@ -42,17 +42,12 @@
                 <span class="eyebrow" data-i18n="accp.eyebrow">Accessories</span>
                 <h1 data-i18n="accp.title">The <em class="accent">Ramla</em> essentials</h1>
                 <p
-                    class="muted"
-                    style="max-width: 34em; margin: 18px auto 0"
+                    class="muted acc-lead"
                     data-i18n="accp.lead"
                 >Whisk it, carry it, wear it. Accessories designed to go with your tin.</p>
             </section>
 
-            <section
-                class="wrap"
-                id="acc-list"
-                style="padding-bottom: 40px"
-            ></section>
+            <section class="wrap acc-list" id="acc-list"></section>
         </main>
 
         <div id="site-footer"></div>
@@ -70,13 +65,13 @@
                     document.getElementById("acc-list").innerHTML = acc
                         .map(
                             (p, i) => `
-          <article class="split ${i % 2 ? "reverse" : ""}" id="${R.esc(p.id)}" style="padding:clamp(28px,5vw,64px) 0;${i ? "border-top:1px solid var(--line)" : ""}">
-            <a class="frame ratio-45 reveal" href="${R.productUrl(p)}" style="background:var(--ivory);display:block">${R.visual(p.image, R.pname(p))}</a>
+          <article class="split acc-item ${i % 2 ? "reverse" : ""}" id="${R.esc(p.id)}">
+            <a class="frame ratio-45 acc-frame reveal" href="${R.productUrl(p)}">${R.visual(p.image, R.pname(p))}</a>
             <div>
               <span class="eyebrow reveal">0${i + 1}</span>
-              <h2 class="reveal"><a href="${R.productUrl(p)}" style="text-decoration:none" data-pname="${R.esc(p.id)}">${R.esc(R.pname(p))}</a></h2>
-              <p class="muted reveal" style="margin:18px 0 22px;max-width:30em" data-pdesc="${R.esc(p.id)}">${R.esc(R.pdesc(p))}</p>
-              <div class="hero-cta reveal"><a class="btn" href="${R.productUrl(p)}">${R.t("btn.view")}</a>${p.inStock ? `<button class="btn ghost" data-add="${R.esc(p.id)}">${R.t("btn.add")}</button>` : `<button class="btn ghost" disabled style="opacity:.5">${R.t("btn.outOfStock")}</button>`}<span class="price">${R.priceHtml(p)}</span></div>
+              <h2 class="reveal"><a class="acc-title-link" href="${R.productUrl(p)}" data-pname="${R.esc(p.id)}">${R.esc(R.pname(p))}</a></h2>
+              <p class="muted acc-desc reveal" data-pdesc="${R.esc(p.id)}">${R.esc(R.pdesc(p))}</p>
+              <div class="hero-cta reveal"><a class="btn" href="${R.productUrl(p)}">${R.t("btn.view")}</a>${p.inStock ? `<button class="btn ghost" data-add="${R.esc(p.id)}">${R.t("btn.add")}</button>` : `<button class="btn ghost" disabled>${R.t("btn.outOfStock")}</button>`}<span class="price">${R.priceHtml(p)}</span></div>
             </div>
           </article>`,
                         )

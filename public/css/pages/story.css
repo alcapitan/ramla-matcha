@@ -1,0 +1,140 @@
+/* Histoire et rituel */
+@layer pages {
+    .ritual-steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        padding: 0;
+        margin: 0;
+        counter-reset: step;
+    }
+    .ritual-steps li {
+        list-style: none;
+        background: var(--ivory);
+        border-radius: var(--radius);
+        padding: 30px 26px;
+        counter-increment: step;
+        position: relative;
+    }
+    .ritual-steps li::before {
+        content: "0" counter(step);
+        font-family: var(--mono);
+        color: var(--matcha);
+        font-size: 0.85rem;
+        letter-spacing: 0.1em;
+        display: block;
+        margin-bottom: 20px;
+    }
+    .ritual-steps h3 {
+        margin-bottom: 8px;
+    }
+    .ritual-steps p {
+        color: var(--muted);
+        font-size: 0.95rem;
+        margin: 10px 0 0;
+    }
+
+    .story-hero {
+        position: relative;
+        height: min(88svh, 820px);
+        overflow: hidden;
+    }
+    .story-hero img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 40%;
+    }
+    .story-hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            180deg,
+            rgba(27, 27, 24, 0) 40%,
+            rgba(27, 27, 24, 0.55)
+        );
+    }
+    .story-hero .caption {
+        position: absolute;
+        bottom: clamp(28px, 6vw, 70px);
+        inset-inline: var(--gutter);
+        z-index: 1;
+        color: var(--on-dark);
+        max-width: 760px;
+    }
+    .story-hero .caption .eyebrow {
+        color: var(--on-dark);
+        opacity: 0.85;
+    }
+    .prose {
+        max-width: 680px;
+        margin: 0 auto;
+        font-size: clamp(1.02rem, 1.25vw, 1.15rem);
+    }
+    .prose p {
+        margin-bottom: 1.4em;
+    }
+    .prose .dropcap::first-letter {
+        font-family: var(--serif);
+        float: inline-start;
+        font-size: 4.2em;
+        line-height: 0.8;
+        padding-inline-end: 12px;
+        padding-top: 6px;
+        color: var(--matcha);
+    }
+    .pullquote {
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+        line-height: 1.25;
+        text-align: center;
+        max-width: 900px;
+        margin: 0 auto;
+        color: var(--matcha);
+    }
+    .section--deep .pullquote {
+        color: var(--on-dark);
+    }
+    .pullquote-mark {
+        font-family: var(--arabic-brand);
+        font-size: 2.4rem;
+        color: var(--matcha-soft);
+        margin: 18px 0 0;
+    }
+    .story-lead {
+        margin-top: 20px;
+        font-size: 1.08rem;
+    }
+    .story-promise-title {
+        margin-bottom: 34px;
+    }
+    .story-promises {
+        margin-inline: auto;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        max-width: 860px;
+    }
+    .promise-heading {
+        color: var(--ink);
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+    .promise-body {
+        color: var(--ink);
+        font-size: 1.08rem;
+    }
+    .story-community-img {
+        object-position: 30% 50%;
+    }
+    .story-logo-mark {
+        margin: 0 auto 32px;
+        height: 70px;
+    }
+
+    @media (max-width: 760px) {
+        .ritual-steps {
+            grid-template-columns: 1fr;
+        }
+    }
+}

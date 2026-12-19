@@ -544,6 +544,11 @@ function adminAuth(req, res, next) {
   return res.redirect(302, "/admin/login");
 }
 
+app.get("/admin/login.css", (req, res) => {
+  res.set("Cache-Control", "no-cache");
+  res.sendFile(path.join(__dirname, "admin", "login.css"));
+});
+
 app.get("/admin/login", (req, res) => {
   if (!ADMIN_PASSWORD)
     return res
@@ -581,6 +586,20 @@ app.post("/api/admin/logout", (req, res) => {
 });
 
 /* ---------- endpoints admin ---------- */
+app.use(
+  "/admin/css",
+  adminAuth,
+  express.static(path.join(__dirname, "admin", "css"), {
+    setHeaders(res) {
+      res.setHeader("Cache-Control", "no-cache");
+    },
+  }),
+);
+app.get("/admin/admin.css", adminAuth, (req, res) => {
+  res.set("Cache-Control", "no-cache");
+  res.sendFile(path.join(__dirname, "admin", "admin.css"));
+});
+
 app.get(["/admin", "/admin/"], adminAuth, (req, res) =>
   res.sendFile(path.join(__dirname, "admin", "index.html")),
 );

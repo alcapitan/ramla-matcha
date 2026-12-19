@@ -1,0 +1,100 @@
+/* Grille et cartes produit */
+@layer components {
+    .products {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: clamp(18px, 2.5vw, 30px);
+    }
+    .product-card {
+        display: flex;
+        flex-direction: column;
+        text-decoration: none;
+    }
+    .product-card .visual {
+        position: relative;
+        aspect-ratio: 4 / 5;
+        border-radius: var(--radius);
+        overflow: hidden;
+        background: var(--sand);
+        margin-bottom: 16px;
+    }
+    .product-card .visual :is(img, svg) {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+        display: block;
+    }
+    .product-card:hover .visual :is(img, svg) {
+        transform: scale(1.05);
+    }
+    .product-card .visual .tag {
+        position: absolute;
+        top: 14px;
+        inset-inline-start: 14px;
+        background: var(--ivory);
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+    .product-card h3 {
+        font-size: 1.22rem;
+        margin-bottom: 4px;
+    }
+    .product-card .desc {
+        color: var(--muted);
+        font-size: 0.92rem;
+        margin-bottom: 14px;
+        flex: 1;
+    }
+    .product-card .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+    }
+    .price {
+        font-family: var(--mono);
+        font-size: 1rem;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+    }
+    .price-old {
+        opacity: 0.55;
+        margin-inline-end: 8px;
+        font-weight: 400;
+    }
+    .visual-placeholder {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+    .add-mini {
+        border: 1.5px solid var(--matcha);
+        background: transparent;
+        color: var(--matcha);
+        border-radius: 999px;
+        padding: 9px 16px;
+        font-size: 0.78rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-weight: 500;
+        transition: 0.2s;
+        min-height: 42px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .add-mini:hover,
+    .add-mini.done {
+        background: var(--matcha);
+        color: var(--on-accent);
+    }
+    .add-mini:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}

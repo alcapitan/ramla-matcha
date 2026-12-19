@@ -1,0 +1,11 @@
+/* Ramla Matcha Admin — point d'entrée CSS modulaire */
+@layer tokens, reset, layout, components, views, overrides;
+
+/* Socle partagé (boutique + admin) */
+@import url("/css/shared/tokens.css");
+@import url("/css/shared/theme.css");
+
+/* Modules back-office */
+@import url("/admin/css/layout.css");
+@import url("/admin/css/components.css");
+@import url("/admin/css/views.css");

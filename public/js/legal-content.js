@@ -250,7 +250,7 @@ window.renderLegal = async function (doc) {
     const d = (window.LEGAL[R.lang()] || window.LEGAL.en)[doc];
     document.title = `${d.title} — Ramla رملة Matcha`;
     root.innerHTML = `<header class="page-title"><span class="eyebrow">Ramla رملة</span><h1>${d.title}</h1>
-      <p class="muted" style="margin-top:12px">${fill(d.updated)}</p></header>
+      <p class="muted legal-updated">${fill(d.updated)}</p></header>
       <article class="legal">${fill(d.body)}</article>`;
     if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
   }
