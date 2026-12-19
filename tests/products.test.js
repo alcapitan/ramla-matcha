@@ -15,7 +15,7 @@ describe("SQLite products repository", () => {
 
     const repo = createProductRepository(db);
     const list = repo.list();
-    assert.equal(list.length, 3);
+    assert.equal(list.length, 5);
 
     const duo = repo.getById("matcha-duo");
     assert.equal(duo.category, "matcha");
@@ -24,6 +24,35 @@ describe("SQLite products repository", () => {
     assert.equal(duo.badge, "new");
     assert.equal(duo.weightGrams, 60);
     assert.equal(duo.image, "/img/matcha-duo.jpg");
+
+    const planner = repo.getById("glow-up-planner");
+    assert.equal(planner.category, "accessory");
+    assert.equal(planner.price, 3500);
+    assert.equal(planner.compareAtPrice, null);
+    assert.equal(planner.badge, "new");
+    assert.equal(planner.image, "/img/glow-up-planner-box.jpg");
+    assert.deepEqual(planner.gallery, [
+      "/img/glow-up-planner-box.jpg",
+      "/img/glow-up-planner-hand.jpg",
+      "/img/glow-up-planner-vision.jpg",
+      "/img/glow-up-planner-daily.jpg",
+      "/img/glow-up-planner-tracker.jpg",
+      "/img/glow-up-planner-ramadan.jpg",
+    ]);
+
+    const glowBox = repo.getById("glow-up-box");
+    assert.equal(glowBox.category, "bundle");
+    assert.equal(glowBox.price, 7000);
+    assert.equal(glowBox.compareAtPrice, 7900);
+    assert.equal(glowBox.badge, "new");
+    assert.equal(glowBox.image, "/img/glow-up-box.jpg");
+    assert.deepEqual(glowBox.gallery, [
+      "/img/glow-up-box.jpg",
+      "/img/glow-up-box-video.mp4",
+      "/img/glow-up-box-contents.jpg",
+      "/img/glow-up-box-ritual.jpg",
+      "/img/glow-up-planner-vision.jpg",
+    ]);
 
     const matcha = repo.getById("matcha-30g");
     assert.equal(matcha.category, "matcha");
@@ -43,12 +72,12 @@ describe("SQLite products repository", () => {
     const repo = createProductRepository(db);
 
     assert.equal(repo.setActive("whisk", false), true);
-    assert.equal(repo.list().length, 2);
+    assert.equal(repo.list().length, 4);
     assert.equal(repo.getById("whisk"), null);
 
     const hidden = repo.getById("whisk", { includeInactive: true });
     assert.equal(hidden.active, false);
-    assert.equal(repo.list({ includeInactive: true }).length, 3);
+    assert.equal(repo.list({ includeInactive: true }).length, 5);
 
     assert.equal(repo.setActive("whisk", true), true);
     assert.equal(repo.getById("whisk").active, true);

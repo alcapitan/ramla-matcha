@@ -837,20 +837,25 @@ html[lang="ar"] .add-mini {
     overflow: hidden;
     background: var(--ivory);
 }
-.gallery-main img {
+.gallery-main img,
+.gallery-main video {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
     opacity: 0;
+    pointer-events: none;
     transition: opacity 0.6s ease;
 }
-.gallery-main img.active {
+.gallery-main img.active,
+.gallery-main video.active {
     opacity: 1;
+    pointer-events: auto;
 }
 .gallery-nav {
     position: absolute;
+    z-index: 2;
     top: 50%;
     transform: translateY(-50%);
     width: 46px;
@@ -899,6 +904,7 @@ html[dir="rtl"] .gallery-nav svg {
     margin-top: 12px;
 }
 .thumbs button {
+    position: relative;
     padding: 0;
     border: 1.5px solid transparent;
     border-radius: 10px;
@@ -909,10 +915,22 @@ html[dir="rtl"] .gallery-nav svg {
 .thumbs button[aria-current="true"] {
     border-color: var(--matcha);
 }
-.thumbs img {
+.thumbs img,
+.thumbs video {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    display: block;
+}
+.thumbs .thumb-play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(0, 0, 0, 0.28);
+    color: #fff;
+    font-size: 18px;
+    pointer-events: none;
 }
 .pdp-info {
     position: sticky;

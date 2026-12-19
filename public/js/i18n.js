@@ -87,16 +87,11 @@ window.I18N = {
     "shop.d1.c":
       "<ul><li>Ceremonial grade matcha — 30 g</li><li>Reusable stainless steel tin</li></ul>",
     "shop.d1.duo.c":
-      "<ul><li>2 × 30g ceremonial grade matcha</li><li>About 60 cups in total</li><li>Delivered in all 58 wilayas · cash on delivery</li></ul>",
-    "shop.d2.t": "How to prepare",
-    "shop.d2.c":
-      "<ol><li>Sift 3 g of matcha into a bowl.</li><li>Add 60–70 ml of hot water (70–80°C) and whisk until smooth and frothy.</li><li>Add milk and ice and enjoy!</li></ol>",
-    "shop.d3.t": "Delivery & payment",
-    "shop.d3.c":
-      "Delivery to all 58 wilayas, at home or at a stop desk. Payment in cash on delivery. After your order, we send you a WhatsApp message to confirm it before shipping.",
-    "shop.d4.t": "Storage",
-    "shop.d4.c":
-      "Close the tin tightly after each use. Keep in a cool, dry place, away from light and humidity.",
+      "<ul><li>2 × 30g ceremonial grade matcha</li><li>About 60 cups in total</li><li>Close the tin tightly after each use. Keep in a cool, dry place, away from light and humidity.</li></ul>",
+    "shop.d1.planner.c":
+      "<ul><li>Glow Up 90-day planner</li><li>Bookmark with tassel</li><li>Thank-you card</li><li>Ramla sticker</li><li>Delivered in a gift box</li></ul>",
+    "shop.d1.glowbox.c":
+      "<ul><li>Glow Up 90-day planner</li><li>Ramla ceremonial matcha, 30 g</li><li>Bookmark with tassel</li><li>Thank-you card</li><li>Ramla sticker</li><li>Close the tin tightly after each use. Keep in a cool, dry place, away from light and humidity.</li></ul>",
     "shop.benefits.title": "Benefits of our matcha",
     "shop.benefits.s1.t": "Calm, lasting energy",
     "shop.benefits.s1.p":
@@ -337,16 +332,11 @@ window.I18N = {
     "shop.d1.c":
       "<ul><li>ماتشا سيريمونيال — 30 غ</li><li>علبة فولاذية قابلة لإعادة الاستعمال</li></ul>",
     "shop.d1.duo.c":
-      "<ul><li>2 × 30 جرام ماتشا رملة</li><li>حوالي 60 كوبًا في المجموع</li><li>التوصيل إلى 58 ولاية · الدفع عند الاستلام</li></ul>",
-    "shop.d2.t": "طريقة التحضير",
-    "shop.d2.c":
-      "<ol><li>انخلي 3 غ من الماتشا في وعاء.</li><li>أضيفي 60–70 مل من الماء الساخن (70–80 درجة) واخفقي حتى تصبح ناعمة برغوة.</li><li>أضيفي الحليب والثلج واستمتعي!</li></ol>",
-    "shop.d3.t": "التوصيل والدفع",
-    "shop.d3.c":
-      "التوصيل إلى 58 ولاية، إلى المنزل أو إلى مكتب التوصيل. الدفع نقدًا عند الاستلام. بعد طلبك نرسل لكِ رسالة واتساب لتأكيده قبل الإرسال.",
-    "shop.d4.t": "الحفظ",
-    "shop.d4.c":
-      "أغلقي العلبة جيدًا بعد كل استعمال. احفظيها في مكان بارد وجاف بعيدًا عن الضوء والرطوبة.",
+      "<ul><li>2 × 30 جرام ماتشا رملة</li><li>حوالي 60 كوبًا في المجموع</li><li>أغلقي العلبة جيدًا بعد كل استعمال. احفظيها في مكان بارد وجاف بعيدًا عن الضوء والرطوبة.</li></ul>",
+    "shop.d1.planner.c":
+      "<ul><li>مخطط 90 يوم</li><li>فاصل كتاب</li><li>بطاقة شكر</li><li>ملصق رملة</li><li>يصل في علبة هدية</li></ul>",
+    "shop.d1.glowbox.c":
+      "<ul><li>مخطط 90 يوم</li><li>ماتشا رملة سيرومونيال 30 غ</li><li>فاصل كتاب</li><li>بطاقة شكر</li><li>ملصق رملة</li><li>أغلقي العلبة جيدًا بعد كل استعمال. احفظيها في مكان بارد وجاف بعيدًا عن الضوء والرطوبة.</li></ul>",
     "shop.benefits.title": "الفوائد",
     "shop.benefits.s1.t": "طاقة هادئة دائمة",
     "shop.benefits.s1.p":

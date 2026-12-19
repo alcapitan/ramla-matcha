@@ -243,13 +243,27 @@
                     p.gallery && p.gallery.length
                         ? p.gallery
                         : [p.image].filter(Boolean);
+                const isVideo = (src) => /\.(mp4|webm|mov)$/i.test(src);
                 gallery.forEach((src, i) => {
-                    const img = document.createElement("img");
-                    img.src = src;
-                    img.alt = R.pname(p);
-                    img.decoding = "async";
-                    if (i > 1) img.loading = "lazy";
-                    g.insertBefore(img, g.querySelector(".gallery-nav"));
+                    const navEl = g.querySelector(".gallery-nav");
+                    if (isVideo(src)) {
+                        const vid = document.createElement("video");
+                        vid.src = src;
+                        vid.muted = false;
+                        vid.loop = true;
+                        vid.playsInline = true;
+                        vid.controls = true;
+                        vid.preload = "metadata";
+                        vid.setAttribute("aria-label", R.pname(p));
+                        g.insertBefore(vid, navEl);
+                    } else {
+                        const img = document.createElement("img");
+                        img.src = src;
+                        img.alt = R.pname(p);
+                        img.decoding = "async";
+                        if (i > 1) img.loading = "lazy";
+                        g.insertBefore(img, navEl);
+                    }
                 });
                 const hasMulti = gallery.length > 1;
                 g.querySelector(".prev").hidden = !hasMulti;
@@ -258,23 +272,32 @@
                 thumbs.hidden = !hasMulti;
                 if (hasMulti) {
                     thumbs.innerHTML = gallery
-                        .map(
-                            (src, i) =>
-                                `<button aria-label="${i + 1}"><img src="${src}" alt="" loading="lazy"></button>`,
+                        .map((src, i) =>
+                            isVideo(src)
+                                ? `<button aria-label="${i + 1}"><video src="${src}#t=0.1" muted preload="metadata" playsinline></video><span class="thumb-play" aria-hidden="true">▶</span></button>`
+                                : `<button aria-label="${i + 1}"><img src="${src}" alt="" loading="lazy"></button>`,
                         )
                         .join("");
                     dots.innerHTML = gallery
                         .map(() => "<span></span>")
                         .join("");
                 }
-                const imgs = [...g.querySelectorAll("img")];
+                const slides = [...g.querySelectorAll("img, video")];
                 let idx = 0;
                 function show(i) {
-                    if (!imgs.length) return;
-                    idx = (i + imgs.length) % imgs.length;
-                    imgs.forEach((im, k) =>
-                        im.classList.toggle("active", k === idx),
-                    );
+                    if (!slides.length) return;
+                    idx = (i + slides.length) % slides.length;
+                    slides.forEach((el, k) => {
+                        const active = k === idx;
+                        el.classList.toggle("active", active);
+                        if (el.tagName === "VIDEO") {
+                            if (active) {
+                                el.play().catch(() => {});
+                            } else {
+                                el.pause();
+                            }
+                        }
+                    });
                     [...thumbs.children].forEach((b, k) =>
                         b.setAttribute("aria-current", String(k === idx)),
                     );
@@ -370,11 +393,15 @@
                     badgesEl.hidden = !badges.length;
 
                     const detailsEl = document.getElementById("pdp-details");
-                    if (isMatcha) {
-                        detailsEl.innerHTML =
-                            p.id === "matcha-duo"
-                                ? R.t("shop.d1.duo.c")
-                                : R.t("shop.d1.c");
+                    const customDetails = {
+                        "matcha-duo": "shop.d1.duo.c",
+                        "glow-up-planner": "shop.d1.planner.c",
+                        "glow-up-box": "shop.d1.glowbox.c",
+                    };
+                    if (customDetails[p.id]) {
+                        detailsEl.innerHTML = R.t(customDetails[p.id]);
+                    } else if (isMatcha) {
+                        detailsEl.innerHTML = R.t("shop.d1.c");
                     } else {
                         const extra = p.weightGrams
                             ? `<li>${p.weightGrams} g</li>`

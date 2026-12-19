@@ -55,6 +55,35 @@ const LEGACY_METADATA = {
       ar: "مخفقة تشاسن مصنوعة يدويًا من الخيزران بمئة سنّ رفيع، لماتشا حريرية برغوة مثالية في كل مرة.",
     },
   },
+  "glow-up-planner": {
+    category: "accessory",
+    featured: true,
+    badge: "new",
+    weightGrams: null,
+    shortDescription: {
+      en: "Your 90 days start now. A guided 90-day planner for your vision, goals, prayers, habits, mood and water.",
+      ar: "أيامك الـ90 تبدأ الآن. مخطط 90 يوم لرؤيتك، أهدافك، صلواتك، عاداتك، مزاجك وشرب الماء.",
+    },
+    description: {
+      en: "Your 90 days start now. A guided planner for that girl: set your vision, your 3 goals and 5 habits, then plan every day with your prayers, to-do list, habit tracker, mood and water. Each day brings a small tip to learn something new.",
+      ar: "أيامك الـ90 تبدأ الآن. مخطط يرافقك خطوة بخطوة: حددي رؤيتك، 3 أهداف و5 عادات، ثم نظمي كل يوم صلواتك، مهامك، عاداتك، مزاجك وشرب الماء. وكل يوم معلومة صغيرة جديدة.",
+    },
+  },
+  "glow-up-box": {
+    category: "bundle",
+    featured: true,
+    badge: "new",
+    weightGrams: null,
+    compareAtPrice: 7900,
+    shortDescription: {
+      en: "The Glow Up Planner and a tin of Ramla ceremonial matcha, together in one gift box.",
+      ar: "مخطط Glow Up وعلبة ماتشا رملة سيرومونيال، معًا في علبة هدية واحدة.",
+    },
+    description: {
+      en: "Start every morning with your matcha and plan your day. The Glow Up Planner and a tin of Ramla ceremonial matcha, together in one gift box.",
+      ar: "ابدئي صباحك بالماتشا وخططي ليومك. مخطط Glow Up وعلبة ماتشا رملة سيرومونيال، معًا في علبة هدية واحدة.",
+    },
+  },
 };
 
 const DEFAULT_PRODUCTS = [
@@ -99,6 +128,40 @@ const DEFAULT_PRODUCTS = [
     name: {
       en: "Bamboo Whisk (Chasen)",
       ar: "مخفقة الخيزران (تشاسن)",
+    },
+  },
+  {
+    id: "glow-up-planner",
+    price: 3500,
+    image: "/img/glow-up-planner-box.jpg",
+    gallery: [
+      "/img/glow-up-planner-box.jpg",
+      "/img/glow-up-planner-hand.jpg",
+      "/img/glow-up-planner-vision.jpg",
+      "/img/glow-up-planner-daily.jpg",
+      "/img/glow-up-planner-tracker.jpg",
+      "/img/glow-up-planner-ramadan.jpg",
+    ],
+    name: {
+      en: "Ramla Glow Up – The 90-Day Planner",
+      ar: "مخطط رملة Glow Up – 90 يوم",
+    },
+  },
+  {
+    id: "glow-up-box",
+    price: 7000,
+    compareAtPrice: 7900,
+    image: "/img/glow-up-box.jpg",
+    gallery: [
+      "/img/glow-up-box.jpg",
+      "/img/glow-up-box-video.mp4",
+      "/img/glow-up-box-contents.jpg",
+      "/img/glow-up-box-ritual.jpg",
+      "/img/glow-up-planner-vision.jpg",
+    ],
+    name: {
+      en: "The Glow Up Box – Matcha + Planner",
+      ar: "علبة Glow Up – ماتشا + مخطط",
     },
   },
 ];
@@ -217,12 +280,24 @@ function seedProductsFromLegacy(db, legacyProducts) {
   const markDuoMigrated = db.prepare(
     "INSERT OR IGNORE INTO settings (key, value) VALUES ('migration.matcha_duo_v1', '1')",
   );
+  const markGlowUpMigrated = db.prepare(
+    "INSERT OR IGNORE INTO settings (key, value) VALUES ('migration.glow_up_v1', '1')",
+  );
+  const markGlowUpGalleryMigrated = db.prepare(
+    "INSERT OR IGNORE INTO settings (key, value) VALUES ('migration.glow_up_gallery_v1', '1')",
+  );
+  const markGlowUpBoxGalleryMigrated = db.prepare(
+    "INSERT OR IGNORE INTO settings (key, value) VALUES ('migration.glow_up_box_gallery_v1', '1')",
+  );
 
   if (count === 0 && source.length) {
     db.exec("BEGIN");
     try {
       source.forEach((p, index) => insertEntry(p, index));
       markDuoMigrated.run();
+      markGlowUpMigrated.run();
+      markGlowUpGalleryMigrated.run();
+      markGlowUpBoxGalleryMigrated.run();
       db.exec("COMMIT");
       return source.length;
     } catch (err) {
@@ -230,6 +305,8 @@ function seedProductsFromLegacy(db, legacyProducts) {
       throw err;
     }
   }
+
+  let added = 0;
 
   // Migration idempotente pour les bases existantes : ajoute matcha-duo une seule fois.
   const migrated = db
@@ -247,17 +324,120 @@ function seedProductsFromLegacy(db, legacyProducts) {
           "UPDATE products SET sort_order = 2 WHERE id = 'whisk' AND sort_order <= 1",
         ).run();
         insertEntry(duoDef, 1);
+        added += 1;
       }
       markDuoMigrated.run();
       db.exec("COMMIT");
-      return !duoExists && duoDef ? 1 : 0;
     } catch (err) {
       db.exec("ROLLBACK");
       throw err;
     }
   }
 
-  return 0;
+  // Migration idempotente pour les bases existantes : ajoute glow-up-planner et glow-up-box une seule fois.
+  const glowUpMigrated = db
+    .prepare("SELECT 1 FROM settings WHERE key = 'migration.glow_up_v1'")
+    .get();
+  if (!glowUpMigrated) {
+    const glowUpIds = ["glow-up-planner", "glow-up-box"];
+    const checkExists = db.prepare("SELECT 1 FROM products WHERE id = ?");
+    const { maxOrder } = db
+      .prepare("SELECT COALESCE(MAX(sort_order), -1) AS maxOrder FROM products")
+      .get();
+    let nextOrder = Number(maxOrder) + 1;
+
+    db.exec("BEGIN");
+    try {
+      for (const id of glowUpIds) {
+        const exists = checkExists.get(id);
+        const def = DEFAULT_PRODUCTS.find((p) => p.id === id);
+        if (!exists && def) {
+          insertEntry(def, nextOrder++);
+          added += 1;
+        }
+      }
+      markGlowUpMigrated.run();
+      db.exec("COMMIT");
+    } catch (err) {
+      db.exec("ROLLBACK");
+      throw err;
+    }
+  }
+
+  // Migration idempotente pour les bases existantes : ajoute les pages intérieures de glow-up-planner.
+  const glowUpGalleryMigrated = db
+    .prepare("SELECT 1 FROM settings WHERE key = 'migration.glow_up_gallery_v1'")
+    .get();
+  if (!glowUpGalleryMigrated) {
+    const plannerDef = DEFAULT_PRODUCTS.find((p) => p.id === "glow-up-planner");
+    const plannerExists = db
+      .prepare("SELECT 1 FROM products WHERE id = 'glow-up-planner'")
+      .get();
+    db.exec("BEGIN");
+    try {
+      if (plannerExists && plannerDef && Array.isArray(plannerDef.gallery)) {
+        const existingUrls = new Set(
+          db
+            .prepare("SELECT url FROM product_images WHERE product_id = 'glow-up-planner'")
+            .all()
+            .map((r) => r.url),
+        );
+        const { maxPos } = db
+          .prepare(
+            "SELECT COALESCE(MAX(position), -1) AS maxPos FROM product_images WHERE product_id = 'glow-up-planner'",
+          )
+          .get();
+        let nextPos = Number(maxPos) + 1;
+        for (const url of plannerDef.gallery) {
+          if (!existingUrls.has(url)) {
+            insertImage.run(
+              "glow-up-planner",
+              url,
+              plannerDef.name?.en || "glow-up-planner",
+              nextPos++,
+            );
+          }
+        }
+      }
+      markGlowUpGalleryMigrated.run();
+      db.exec("COMMIT");
+    } catch (err) {
+      db.exec("ROLLBACK");
+      throw err;
+    }
+  }
+
+  // Migration idempotente pour les bases existantes : met à jour la galerie de glow-up-box.
+  const glowUpBoxGalleryMigrated = db
+    .prepare("SELECT 1 FROM settings WHERE key = 'migration.glow_up_box_gallery_v1'")
+    .get();
+  if (!glowUpBoxGalleryMigrated) {
+    const boxDef = DEFAULT_PRODUCTS.find((p) => p.id === "glow-up-box");
+    const boxExists = db
+      .prepare("SELECT 1 FROM products WHERE id = 'glow-up-box'")
+      .get();
+    db.exec("BEGIN");
+    try {
+      if (boxExists && boxDef && Array.isArray(boxDef.gallery)) {
+        db.prepare("DELETE FROM product_images WHERE product_id = 'glow-up-box'").run();
+        boxDef.gallery.forEach((url, pos) => {
+          insertImage.run(
+            "glow-up-box",
+            url,
+            boxDef.name?.en || "glow-up-box",
+            pos,
+          );
+        });
+      }
+      markGlowUpBoxGalleryMigrated.run();
+      db.exec("COMMIT");
+    } catch (err) {
+      db.exec("ROLLBACK");
+      throw err;
+    }
+  }
+
+  return added;
 }
 
 function seedDeliveryRates(db, wilayas = [], deliveryConfig = {}, carrier = "RedEx") {
