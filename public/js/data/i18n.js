@@ -22,6 +22,13 @@ export const I18N = {
     "marquee.4": "Cash on delivery",
     "marquee.5": "Rooted in Algeria",
 
+    "glow.eyebrow": "New · The Glow Up Collection",
+    "glow.title": 'Your 90-day <em class="accent">glow up</em> starts now',
+    "glow.text":
+      "Our new Glow Up planner and ceremonial matcha, alone or together in one gift box. Delivered to all 58 wilayas, cash on delivery.",
+    "glow.cta": "Shop the box",
+    "glow.cta2": "Shop the planner",
+
     "feat.eyebrow": "The signature tin",
     "feat.title": 'Your daily dose of <em class="accent">green</em>',
     "feat.text":
@@ -266,6 +273,13 @@ export const I18N = {
     "marquee.3": "علبة من الفولاذ المقاوم للصدأ",
     "marquee.4": "الدفع عند الاستلام",
     "marquee.5": "جذورنا جزائرية",
+
+    "glow.eyebrow": "جديد · مجموعة التألّق",
+    "glow.title": "رحلة تألّقكِ خلال 90 يومًا تبدأ الآن",
+    "glow.text":
+      "مخطّطنا الجديد لتنظيم أهدافكِ وتطوير روتينكِ اليومي، مع الماتشا الفاخرة، كلٌّ على حدة أو معًا في علبة هدايا مميزة.<br><br>التوصيل متاح إلى جميع الولايات الـ58، والدفع عند الاستلام.",
+    "glow.cta": "تسوّقي العلبة",
+    "glow.cta2": "تسوّقي المخطّط",
 
     "feat.eyebrow": "العلبة المميّزة",
     "feat.title": 'جرعتك اليومية من <em class="accent">الأخضر</em>',

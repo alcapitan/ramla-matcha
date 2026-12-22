@@ -20,8 +20,10 @@ export function createPagesRouter({ productsRepo, settingsRepo, deliveryRepo }) 
   const router = express.Router();
   const baseUrl = SITE_URL;
 
-  const renderHomePage = (lang = "en") =>
-    renderHome({ baseUrl, lang, jsonLd: homeGraph(baseUrl, settingsRepo.getAll(), productsRepo.list(), lang) });
+  const renderHomePage = (lang = "en") => {
+    const products = productsRepo.list();
+    return renderHome({ baseUrl, lang, products, jsonLd: homeGraph(baseUrl, settingsRepo.getAll(), products, lang) });
+  };
 
   function mountLocalized(lang) {
     const p = lang === "ar" ? "/ar" : "";

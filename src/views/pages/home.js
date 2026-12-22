@@ -16,11 +16,13 @@ const META = {
   },
 };
 
-export function renderHome({ baseUrl, jsonLd, lang = "en" }) {
+export function renderHome({ baseUrl, jsonLd, lang = "en", products = [] }) {
   const m = META[lang] || META.en;
   const alternates = buildAlternates(baseUrl, "/");
   const canonical = alternates[lang] || alternates.en;
   const p = lang === "ar" ? "/ar" : "";
+  const activeIds = new Set(products.map((x) => x.id));
+  const showGlowPromo = activeIds.has("glow-up-box") && activeIds.has("glow-up-planner");
 
   return publicPage({
     page: "home",
@@ -50,7 +52,22 @@ export function renderHome({ baseUrl, jsonLd, lang = "en" }) {
 
     <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
 
-    <section class="section">
+${showGlowPromo ? `    <section class="section">
+      <div class="wrap split reverse">
+        <div class="frame ratio-45 reveal"><img src="/img/glow-up-box.jpg" alt="The Glow Up Box — Matcha and 90-Day Planner" loading="lazy" /></div>
+        <div>
+          <span class="eyebrow reveal" data-i18n="glow.eyebrow"></span>
+          <h2 class="reveal" data-i18n="glow.title"></h2>
+          <p class="muted glow-text reveal" data-i18n="glow.text"></p>
+          <div class="hero-cta glow-cta reveal">
+            <a class="btn" href="${p}/product/glow-up-box" data-i18n="glow.cta"></a>
+            <a class="link-arrow" href="${p}/product/glow-up-planner" data-i18n="glow.cta2"></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+` : ""}    <section class="section">
       <div class="wrap split">
         <div class="frame ratio-45 reveal"><img src="/img/tin.jpg" alt="Ramla Matcha 30g tin" loading="lazy" /></div>
         <div>

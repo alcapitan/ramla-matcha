@@ -44,6 +44,8 @@
 .marquee-track { display: flex; width: max-content; animation: marquee 34s linear infinite; }
 
 .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: 40px; }
+.glow-text { margin-top: 20px; }
+.glow-cta { margin-top: 34px; }
 .feat-text { margin-top: 20px; }
 .feat-cta { margin-top: 34px; }
 .story-teaser-text { margin: 20px 0 30px; }
